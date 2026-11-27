@@ -1782,19 +1782,41 @@ html.is-loading .hero-figure {
   .menu-toggle {
     display: inline-grid;
   }
-  .hero-figure {
-    height: auto;
-    width: 118vw;
-    bottom: 150px;
-    transform: translateX(-46%);
-    opacity: 0.45;
+  /* On a phone the hero is cut down to the headline, availability, the
+     sketch and the two actions. The sketch stops being a backdrop under the
+     text and takes a row of its own, standing on the rule above the
+     buttons, so nothing is printed across it. */
+  .hero {
+    grid-template-rows: auto auto minmax(230px, 1fr) auto;
   }
-  .hero-intro {
-    grid-column: 1 / -1;
-  }
+  .hero-intro,
+  .hero-sub,
   .hero-meta {
-    width: 100%;
-    justify-content: space-between;
+    display: none;
+  }
+  .hero-note {
+    max-width: none;
+  }
+  .hero-visual {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    grid-column: 1 / -1;
+    grid-row: 3;
+    /* Reach down across the row gap so the drawing meets the rule. */
+    margin-bottom: -28px;
+  }
+  .hero-figure {
+    inset: 0;
+    width: auto;
+    height: auto;
+    aspect-ratio: auto;
+    transform: none;
+    -webkit-mask-position: center bottom;
+    mask-position: center bottom;
+  }
+  .hero-footer {
+    grid-row: 4;
   }
   .hero-actions,
   .hero-actions .button {
@@ -1897,10 +1919,6 @@ html.is-loading .hero-figure {
   }
   .principle-art {
     aspect-ratio: 2 / 1;
-  }
-  .hero-meta {
-    flex-direction: column;
-    gap: 6px;
   }
 }
 
