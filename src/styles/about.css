@@ -1,0 +1,391 @@
+/* ─────────────────────────────────────────────────────────────
+   About
+   Two parts on one black sheet (About.tsx). A title page: the
+   heading with its fact sheet on the left four columns, a
+   standfirst and two short columns on the other eight. Then the
+   principles as a numbered manifesto on those same eight, with one
+   plate of square marks standing beside them.
+   The eight-column edge is the one the Toolkit's index is set to,
+   so the two sections share an axis down the page.
+
+   Names here keep clear of work.css, where a .plate is a screenshot:
+   the plate of marks is .marks-plate, and every custom property
+   carries its section's name.
+   ───────────────────────────────────────────────────────────── */
+.about-section {
+  /* Running copy, one step back from bone, as in the dialogs. */
+  --about-copy: #c9c7c2;
+  /* A title that is not being read: grey enough to stand back, with
+     3.6:1 on black, which display type needs to stay legible. */
+  --about-unread: #686868;
+  position: relative;
+  background: var(--void);
+}
+/* The section's top edge, drawn like every other rule on the page. */
+.about-rule {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+}
+
+/* ── Title page ───────────────────────────────────────────────
+   Two rows. Heading and standfirst share the first and top out
+   together; the fact sheet and the body copy share the second, so
+   their first hairlines are one line across the sheet. */
+.about-title {
+  row-gap: clamp(36px, 4.2vw, 64px);
+}
+.about-heading {
+  grid-column: 1 / span 4;
+  grid-row: 1;
+  font-size: clamp(44px, 6.4vw, 112px);
+}
+/* Each line is hung out by its first letter's side bearing (About.tsx),
+   so it is the ink that stands on the margin, not the letter's box. The
+   line is also the mask, and moves with its type. */
+.about-heading .line {
+  margin-left: calc(var(--hang-l, 0) * -1em);
+}
+.about-standfirst {
+  grid-column: 5 / -1;
+  grid-row: 1;
+  /* Seven of the eight columns: a measure of about fifty characters. */
+  max-width: calc((100% - var(--col-gap) * 7) / 8 * 7 + var(--col-gap) * 6);
+  font-size: var(--text-standfirst);
+  line-height: 1.18;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+.about-body {
+  grid-column: 5 / -1;
+  grid-row: 2;
+  align-self: start;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  /* Its first baseline is the fact sheet's first baseline. */
+  padding-top: 12px;
+  /* The link below stands in this row too; this keeps the row tall
+     enough for both. */
+  padding-bottom: 64px;
+  font-size: var(--text-body);
+  color: var(--about-copy);
+}
+.about-body p {
+  max-width: 44ch;
+  text-wrap: pretty;
+}
+
+.about-facts {
+  grid-column: 1 / span 4;
+  grid-row: 2;
+  font-size: var(--text-body);
+}
+.about-facts dl,
+.about-facts dd {
+  margin: 0;
+}
+/* A row is the page grid again: the term in the first column, the value
+   from the second, so the values line up under the heading. */
+.about-fact {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  align-items: baseline;
+  padding-block: 12px;
+}
+.about-fact dt {
+  white-space: nowrap;
+}
+.about-fact dd {
+  grid-column: 2 / -1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The link closes the page at its foot, level with the last fact. */
+.about-link {
+  grid-column: 5 / -1;
+  grid-row: 2;
+  align-self: end;
+  justify-self: start;
+  /* The bracket's own padding and line box, taken back so its word sits
+     on the last fact's baseline and on the column edge. */
+  margin: 0 0 13px -2px;
+  line-height: 1;
+}
+
+/* ── Manifesto ────────────────────────────────────────────────
+   Four rows. A tall light numeral hangs in the fifth column and the
+   title runs the other seven, opened to that measure on the width
+   axis (useFit). The sentence keeps to a narrow column under it.
+   The size is the largest at which the longest title still reaches
+   the measure condensed, with a little of the axis in hand. */
+.principles {
+  --principle-size: clamp(30px, 5.3vw, 104px);
+  margin-top: clamp(64px, 8.5vw, 128px);
+}
+.principle-list {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.principle {
+  /* The ink of the row's display type. Only this changes as a row is
+     read: colour, never the type's axes. */
+  --principle-ink: var(--about-unread);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: auto auto auto 1fr;
+  column-gap: var(--col-gap);
+  padding-bottom: clamp(40px, 4.6vw, 68px);
+}
+.principle[data-read] {
+  --principle-ink: var(--bone);
+}
+/* Under the last row the space is the section's own foot, and nothing
+   is added to it. */
+.principle:last-child {
+  padding-bottom: 0;
+}
+.principle > .rule {
+  grid-column: 5 / -1;
+  grid-row: 1;
+  margin-bottom: clamp(18px, 1.9vw, 28px);
+}
+.principle-num,
+.principle-title {
+  grid-row: 2;
+  font-size: var(--principle-size);
+  color: var(--principle-ink);
+  transition: color 0.45s var(--ease);
+}
+.principle-num {
+  grid-column: 5;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+}
+.principle-title {
+  grid-column: 6 / -1;
+  /* Seven columns wide, until the type stops growing with the sheet; from
+     there the measure stops too, so the fit stays a condensed one. */
+  max-width: 10.2em;
+}
+.principle-text {
+  grid-column: 6 / -1;
+  grid-row: 3;
+  /* Three of the title's seven columns, and never so narrow that the
+     sentence runs past three or four lines. */
+  max-width: max(
+    calc((100% - var(--col-gap) * 6) / 7 * 3 + var(--col-gap) * 2),
+    20em
+  );
+  margin-top: clamp(14px, 1.4vw, 20px);
+  font-size: var(--text-body);
+  color: var(--ash);
+  text-wrap: pretty;
+  transition: color 0.45s var(--ease);
+}
+.principle[data-read] .principle-text {
+  color: var(--about-copy);
+}
+
+/* ── The plate ────────────────────────────────────────────────
+   A crop-marked square holding the marks (MarksField.tsx). The canvas
+   is sized by script to whole device pixels, a hair inside its box at
+   most, and is never resampled. */
+.marks-plate {
+  color: var(--bone);
+}
+.marks-plate-field {
+  position: relative;
+  aspect-ratio: 1;
+}
+.marks-field {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  /* Until the script has sized it (it paints only when its row is near),
+     a canvas is 300 by 150 by default: wider than a phone's plate, and
+     enough to widen the whole page. The script's inline size wins once it
+     is set. */
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* A row's own plate, where the big one does not travel: small, in the
+   left columns, its crop marks level with the row's hairline. */
+.principle-plate {
+  grid-column: 1 / span 3;
+  grid-row: 1 / -1;
+  align-self: start;
+  max-width: 236px;
+}
+
+/* ── Travelling plate ─────────────────────────────────────────
+   On a screen wide and tall enough, where motion is welcome, one plate
+   stands in the left four columns and stays beside the rows as they
+   pass. It is a sticky element in the ordinary flow, not a pinned
+   section: the page scrolls as it always does. (The same conditions are
+   TRAVELS in About.tsx.)
+
+   The sums below make the plate hold still for the whole of the marks'
+   three journeys and then leave with the last row, not after it. A row
+   is at least --principle-row tall, and is read on a line at 54vh, the
+   middle of what the header leaves (EYE in About.tsx). The first journey
+   sets off when the first row's middle is four tenths of a row above
+   that line, and the last has landed when the fourth row's is as far
+   below it (PACE in About.tsx and REST in MarksField.tsx give those two
+   moments): 2.2 rows of scrolling between them. So the plate sticks
+   nine tenths of a row above the reading line, which is where the first
+   journey begins. The rail it stands in is the four rows and nothing
+   under them, so it can stay for four rows less its own height: plate
+   and caption together are set to 1.7 rows, a tenth of a row inside the
+   limit, so the fourth registration lands and stands for a beat before
+   the plate lets go. A row that its copy makes taller only holds the
+   plate longer. */
+@media (min-width: 1100px) and (min-height: 520px) and (prefers-reduced-motion: no-preference) {
+  .about-section {
+    /* The plate comes to rest on the last row's foot, lower than that
+       row's copy, so the section's own foot is measured from the plate. */
+    padding-bottom: clamp(88px, 7vw, 112px);
+  }
+  .principles {
+    /* The caption's height: its padding and one line of label. */
+    --plate-caption: 30px;
+    /* Four columns, capped so it never becomes the loudest thing on the
+       sheet and always sticks clear of the header. */
+    --plate-size: min(
+      calc((100vw - var(--gutter) * 2 - var(--col-gap) * 2) / 3),
+      460px,
+      calc(100vh - 196px)
+    );
+    --principle-row: calc((var(--plate-size) + var(--plate-caption)) / 1.7);
+  }
+  .marks-rail {
+    grid-column: 1 / span 4;
+    grid-row: 1;
+    pointer-events: none;
+  }
+  .marks-pin {
+    position: sticky;
+    top: calc(54vh - var(--principle-row) * 0.9);
+    /* Where a toolbar comes and goes (a tablet on its side), the height
+       the script reads is the dynamic one. */
+    top: calc(54dvh - var(--principle-row) * 0.9);
+    width: min(100%, var(--plate-size));
+    margin: 0;
+  }
+  .principle {
+    min-height: var(--principle-row);
+    padding-bottom: clamp(44px, 4vw, 64px);
+  }
+}
+.marks-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 14px 10px 0;
+}
+.marks-caption > span:first-child {
+  display: flex;
+  align-items: baseline;
+}
+.marks-caption .odo {
+  font-variant-numeric: tabular-nums;
+}
+.marks-caption-name {
+  margin-left: 0.9em;
+}
+
+/* ── Narrower sheets ──────────────────────────────────────── */
+@media (max-width: 900px) {
+  .about-heading,
+  .about-standfirst,
+  .about-body,
+  .about-facts,
+  .about-link {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+  .about-standfirst {
+    max-width: 30em;
+  }
+  .about-body {
+    padding-bottom: 0;
+  }
+  /* A finger tall. The margins take the extra height back, so the link
+     still sits one row-gap under the fact sheet. */
+  .about-link {
+    margin-block: -10px;
+  }
+  .about-link .bracket {
+    min-height: 44px;
+  }
+}
+
+/* On a phone a row is two columns: numeral and title on the left, the
+   row's plate on the right, the sentence under both. The title breaks
+   where the phrase does. */
+@media (max-width: 760px) {
+  .about-title {
+    row-gap: 28px;
+  }
+  .about-body {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 12px;
+  }
+  .about-fact {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+  .principles {
+    --principle-size: clamp(30px, 8.6vw, 48px);
+  }
+  .principle {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: 16px;
+    padding-bottom: 36px;
+  }
+  .principle > .rule {
+    grid-column: 1 / -1;
+    margin-bottom: 18px;
+  }
+  .principle-num {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .principle-title {
+    grid-column: 1;
+    grid-row: 3;
+    margin-top: 0.12em;
+  }
+  .principle-plate {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    width: clamp(104px, 31vw, 148px);
+  }
+  .principle-text {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    margin-top: 18px;
+    max-width: 44ch;
+  }
+}
+
+/* Without motion nothing follows the scroll, so nothing stands back:
+   every title is lit, and each row's plate is in its registration. */
+@media (prefers-reduced-motion: reduce) {
+  .principle {
+    --principle-ink: var(--bone);
+  }
+  .principle-text {
+    color: var(--about-copy);
+  }
+}

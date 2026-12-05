@@ -1,0 +1,583 @@
+/* ─────────────────────────────────────────────────────────────
+   Hero
+   The cover of the proof. It is the one light sheet on the page: the
+   sketch is drawn in black ink straight onto it, so the drawing's paper
+   and the section are the same surface. Everything after it is black.
+
+   The cover has four zones that interlock and never touch:
+
+     headline   three lines locked to one measure, columns 1 to 5
+     figure     columns 6 to 12, standing on the ground rule
+     colophon   availability and introduction, above the laptop
+     coverline  one light line on the headline's measure, at its foot
+
+   The ground rule (the hairline over the footer) is where everything
+   comes from: the sketch is drawn up from it, the type rises towards it
+   through line masks, and the buttons drop out of it.
+
+   .hero is only the sheet. All content sits in .hero-inner, which the
+   seam (seam.css) scales while the sheet is pinned, so neither element
+   takes a position, a transform or a will-change here.
+   ───────────────────────────────────────────────────────────── */
+.hero {
+  isolation: isolate;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--void);
+  --b-ink: var(--void);
+  --b-on: var(--paper);
+}
+.hero ::selection {
+  background: var(--void);
+  color: var(--paper);
+}
+.hero :focus-visible {
+  outline-color: var(--void);
+}
+
+.hero-inner {
+  /* Gap between the rows of the sheet. */
+  --row: 28px;
+  /* Where the sheet's content starts, under the fixed header. */
+  --hero-top: calc(var(--header-h) + clamp(24px, 5vh, 64px));
+  /* From the ground rule to the bottom of the sheet: the footer's padding,
+     one button, the sheet's own padding. */
+  --hero-base: 92px;
+  min-height: 100svh;
+  padding-top: var(--hero-top);
+  padding-bottom: 24px;
+  row-gap: var(--row);
+  /* The cover's arithmetic is done in the sheet's own width (cqw), so the
+     scrollbar never enters it. */
+  container-type: inline-size;
+}
+
+/* ── Type ─────────────────────────────────────────────────────── */
+/* The lock-up. Its measure is exactly four ems, the width at which the
+   three lines sit closest to the face's own 78: PRODUCTS a little
+   narrower, BUILDING a little wider, THAT SHIP on it. useFit finds each
+   line's width; the font size never changes from line to line. */
+.hero-headline {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  justify-self: start;
+  width: 4em;
+  font-size: var(--hl);
+}
+/* A line is also the mask its type rises through. It is hung out past the
+   measure by the side bearings of its first and last letters (Hero.tsx),
+   and useFit sets the type to that wider box, so the ink itself runs from
+   one edge of the measure to the other. */
+.hero-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.04em;
+  margin: 0 calc(var(--hang-r, 0) * -1em) -0.04em
+    calc(var(--hang-l, 0) * -1em);
+}
+.hero-line > span {
+  display: block;
+}
+
+/* The colophon: a narrow column of small type, set against the headline's
+   cap line. */
+.hero-note {
+  display: flex;
+  align-items: baseline;
+}
+.hero-note-text {
+  display: block;
+  text-wrap: balance;
+}
+/* A narrow colophon must not break the note at its hyphen. */
+.hero-nowrap {
+  white-space: nowrap;
+}
+.hero-intro {
+  position: relative;
+  margin-top: 14px;
+  padding-top: 14px;
+  font-size: var(--text-body);
+  line-height: 1.55;
+}
+.hero-intro::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: currentColor;
+  transform-origin: left;
+}
+.hero-intro-text {
+  display: block;
+  text-wrap: pretty;
+}
+
+/* The coverline: the same measure as the lock-up, one light line. */
+.hero-sub {
+  font-weight: 300;
+}
+
+/* ── Sketch ───────────────────────────────────────────────────── */
+.hero-visual {
+  position: relative;
+  z-index: -1;
+  grid-column: 1 / -1;
+  /* Reach down across the row gap so the drawing meets the rule. */
+  margin-bottom: calc(var(--row) * -1);
+  pointer-events: none;
+}
+.hero-figure {
+  position: absolute;
+  bottom: 0;
+  width: var(--fig-w);
+  /* A true box of the drawing's own proportion, at every size. */
+  aspect-ratio: 632 / 545;
+  background: var(--void);
+  -webkit-mask: url('/hero-figure.svg') center / contain no-repeat;
+  mask: url('/hero-figure.svg') center / contain no-repeat;
+}
+
+/* ── Ground rule and footer ───────────────────────────────────── */
+.hero-footer {
+  position: relative;
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding-top: 20px;
+  /* Paper, so the sketch stops dead at the rule. */
+  background: var(--paper);
+}
+.hero-footer::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--void);
+  transform-origin: left;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.hero-actions .button {
+  /* How far below the rule the control rests; hero-emerge needs it. */
+  --drop: 20px;
+}
+/* Secondary, but still ink: black let down with the sheet's own paper,
+   which keeps a label's contrast where ash would not. */
+.hero-meta {
+  --drop: calc(20px + (48px - 1.3em) / 2);
+  color: var(--void);
+  color: color-mix(in srgb, var(--void) 62%, var(--paper));
+}
+
+/* ── Cover ────────────────────────────────────────────────────────
+   Any sheet from 761px that is wider than it is tall, and a phone held
+   on its side, which has the width for two columns and the height for
+   nothing stacked. The three arrangements are keyed so that every window
+   gets exactly one: this and Stacked meet on the square (min- and max-
+   are both inclusive, and Stacked, written later, takes the square
+   itself); Phone takes whatever under 761px this one does not.
+
+   Every size on the cover follows from the headline, so the zones cannot
+   collide at any viewport:
+
+     --hl        headline size: five columns wide when the sheet is tall
+                 enough, otherwise what the height allows
+     --air       the paper between the headline and the coverline, which
+                 a short sheet gives up before the headline gives way
+     --fig-w     the sketch takes columns 6 to 12, or less if that would
+                 lift the head above the headline's cap line
+     --fig-shift when the sketch is the smaller of the two, it steps in
+                 from the right margin until the head clears the colophon
+   ───────────────────────────────────────────────────────────── */
+@media (min-width: 761px) and (min-aspect-ratio: 1/1),
+  (min-width: 560px) and (max-width: 760px) and (max-height: 480px) {
+  .hero-inner {
+    grid-template-rows: auto 1fr auto auto;
+    --col: calc((100cqw - 11 * var(--col-gap)) / 12);
+    --measure: calc(5 * var(--col) + 4 * var(--col-gap));
+    /* Headline top to ground rule, on a sheet one viewport tall. */
+    --room: calc(100svh - var(--hero-top) - var(--hero-base));
+    /* 92px of paper besides the type: the two row gaps between headline
+       and coverline, the coverline's 20px seat, and what is left over. A
+       sheet too short for that and a 64px headline (183.68px is 2.87 of
+       them) gives up the left-over first, and only then is the headline
+       set smaller. */
+    --air: clamp(
+      calc(var(--row) * 2 + 20px),
+      calc(var(--room) - 183.68px),
+      92px
+    );
+    /* 2.87 = three headline lines, the coverline and its seat above the
+       rule, in ems of the headline. */
+    --hl: max(
+      40px,
+      min(
+        calc(var(--measure) / 4),
+        calc((var(--room) - var(--air)) / 2.87),
+        260px
+      )
+    );
+    --fig-room: calc(100cqw - var(--measure) - var(--col-gap));
+    /* 0.088em is where the headline's capitals begin: the hair may come up
+       to that line and no higher. */
+    --fig-w: min(
+      var(--fig-room),
+      calc((var(--room) - var(--hl) * 0.088) * 632 / 545)
+    );
+    --colo-span: calc(3 * var(--col) + 2 * var(--col-gap));
+    /* Paper kept between the ear and the colophon. The head ends 51.4% of
+       the way across the drawing, leaving 48.6% of its width to the right. */
+    --head-air: clamp(24px, 2.6vw, 40px);
+    --fig-shift: clamp(
+      0px,
+      calc(var(--head-air) + var(--colo-span) - var(--fig-w) * 0.486),
+      calc(var(--fig-room) - var(--fig-w))
+    );
+  }
+  .hero-visual {
+    grid-row: 1 / 4;
+  }
+  .hero-figure {
+    right: var(--fig-shift);
+    /* The drawing's last stroke ends 0.9% above the bottom of its box;
+       lower the box by that much so the ink itself touches the rule. */
+    margin-bottom: calc(var(--fig-w) * -0.0078);
+  }
+  .hero-colophon {
+    grid-column: 10 / -1;
+    grid-row: 1 / 3;
+    align-self: start;
+    justify-self: end;
+    width: min(
+      100%,
+      calc(var(--fig-w) * 0.486 + var(--fig-shift) - var(--head-air))
+    );
+    /* Small capitals level with the big ones: 0.088em down the headline,
+       less the label's own 3.6px of leading. */
+    padding-top: calc(var(--hl) * 0.088 - 3.6px);
+    container: colophon / inline-size;
+  }
+  .hero-sub {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    justify-self: start;
+    width: calc(var(--hl) * 4);
+    /* 13.44em of light capitals at width 66 make one headline measure. */
+    font-size: calc(var(--hl) * 0.2976);
+    /* Seat the capitals 20px above the rule, as the buttons hang 20px
+       below it, whatever the row gap. 0.106em is the space under the
+       baseline. */
+    margin-bottom: calc(20px - var(--row) - 0.106em);
+  }
+  .hero-footer {
+    grid-row: 4;
+  }
+}
+/* A sheet this short is a phone on its side, or a window as low. The rows
+   close up, which the taller sheets would not show: their slack is all in
+   the empty second row. */
+@media (min-width: 560px) and (max-height: 480px) {
+  .hero-inner {
+    --row: 16px;
+  }
+}
+/* And under 761px there is no line to spare beside the buttons for the
+   degree. */
+@media (min-width: 560px) and (max-width: 760px) and (max-height: 480px) {
+  .hero-meta {
+    display: none;
+  }
+}
+/* On a wide sheet three columns are too long a line for a colophon. */
+@media (min-width: 1680px) {
+  .hero-inner {
+    --colo-span: calc(2 * var(--col) + var(--col-gap));
+  }
+  .hero-colophon {
+    grid-column: 11 / -1;
+  }
+}
+/* A short sheet has no room for a paragraph between the header and the
+   laptop, and neither has a colophon squeezed narrow by the head. The
+   availability note stays; About says the rest. */
+@media (min-width: 761px) and (max-height: 719px) {
+  .hero-intro {
+    display: none;
+  }
+}
+@container colophon (max-width: 208px) {
+  .hero-intro {
+    display: none;
+  }
+}
+
+/* ── Stacked ──────────────────────────────────────────────────────
+   Any sheet from 761px that is taller than it is wide: a tablet, a
+   monitor turned on end. Beside the headline the sketch would be left
+   small at the foot of a long empty sheet, so it takes a row of its own,
+   as it does on a phone, and the coverline closes up under the headline
+   as its fourth line.
+
+   On an exact square the Cover's rules apply as well. Everything they set
+   is set again here, or put back, so the square is simply stacked.
+   ───────────────────────────────────────────────────────────── */
+@media (min-width: 761px) and (max-aspect-ratio: 1/1) {
+  .hero-inner {
+    grid-template-rows: auto auto minmax(280px, 1fr) auto;
+    --room: calc(100svh - var(--hero-top) - var(--hero-base));
+    /* Leave the sketch at least 280px of the sheet's height. */
+    --hl: clamp(64px, calc((var(--room) - 336px) / 2.9), min(12.4vw, 260px));
+  }
+  .hero-colophon {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    align-self: start;
+    justify-self: end;
+    width: min(20rem, calc(100cqw - var(--hl) * 4 - 40px));
+    padding-top: calc(var(--hl) * 0.088 - 3.6px);
+    container: none;
+  }
+  .hero-sub {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: start;
+    width: calc(var(--hl) * 4);
+    font-size: calc(var(--hl) * 0.2976);
+    margin-bottom: 0;
+  }
+  .hero-visual {
+    grid-row: 3;
+    container-type: size;
+  }
+  .hero-figure {
+    --fig-w: min(100cqw, calc(100cqh * 632 / 545));
+    right: 0;
+    margin-bottom: 0;
+  }
+  .hero-footer {
+    grid-row: 4;
+  }
+}
+
+/* ── Phone ────────────────────────────────────────────────────────
+   Cut down to the headline, availability, the sketch and the two actions.
+   The sketch takes a row of its own, standing on the rule above the
+   buttons, and nothing is printed across it. (A phone on its side is
+   not this: at 560px by 480px or less it is set as the Cover.)
+   ───────────────────────────────────────────────────────────── */
+@media (max-width: 559px), (max-width: 760px) and (min-height: 481px) {
+  .hero-inner {
+    grid-template-rows: auto auto minmax(230px, 1fr) auto;
+    --hl: clamp(54px, 9.4vw, 172px);
+  }
+  .hero-colophon {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .hero-intro,
+  .hero-sub,
+  .hero-meta {
+    display: none;
+  }
+  .hero-visual {
+    grid-row: 3;
+    container-type: size;
+  }
+  .hero-figure {
+    /* The largest box of the drawing's proportion that the row holds,
+       centred on the rule. */
+    --fig-w: min(100cqw, calc(100cqh * 632 / 545));
+    left: calc((100cqw - var(--fig-w)) / 2);
+  }
+  .hero-footer {
+    grid-row: 4;
+  }
+  .hero-actions,
+  .hero-actions .button {
+    width: 100%;
+  }
+  .hero-actions .button {
+    flex: 1 1 0;
+    padding-inline: 12px;
+  }
+}
+/* A short phone: the small iPhones, a 360 by 640 Android, any phone with
+   its browser's bars up. Above 673px the four rows fit the glass as they
+   are. Below it the sheet would run under the fold through the buttons,
+   so the headline is set to the height instead of the width, the rows
+   close up, and the sketch, which is fitted to its row, takes what is
+   left: the whole cover on one screen down to about 540px. */
+@media (max-width: 559px) and (max-height: 673px),
+  (max-width: 760px) and (min-height: 481px) and (max-height: 673px) {
+  .hero-inner {
+    --row: 20px;
+    grid-template-rows: auto auto minmax(150px, 1fr) auto;
+    --hl: min(clamp(54px, 9.4vw, 172px), max(40px, 8.1svh));
+  }
+}
+
+/* ── Entrance ─────────────────────────────────────────────────────
+   One shot, played once as the loader hands the sheet over. The loader
+   in index.html removes html.is-loading in the frame its paper has taken
+   the screen; until then every piece waits in its first frame, so the
+   sheet under the loader is blank. From that frame:
+
+     0.00s  the ground rule is drawn from the left, and the loader's
+            numerals begin to sink into it
+     0.10s  the headline rises through its line masks, then opens from
+            width 62 to its measure and locks
+     0.12s  the sketch is laid down from the rule upward
+     0.45s  the numerals are gone; the coverline rises from the rule and
+            the buttons and the degree are let down out of it
+     0.50s  the colophon is printed, top to bottom
+
+   and the last of it has settled 1.4s in. These are the gestures of the
+   page's arrival grammar (reveal.css), keyed to the loader instead of to
+   scrolling. The animations fill backwards only, so nothing stays clipped
+   once it has arrived, and the reduced-motion sheet collapses them to
+   their last frame.
+   ───────────────────────────────────────────────────────────── */
+html.js.is-loading .hero *,
+html.js.is-loading .hero *::before {
+  animation-play-state: paused;
+}
+
+.hero-footer::before {
+  animation: hero-rule 0.9s var(--ease) backwards;
+}
+@keyframes hero-rule {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.hero-line > span {
+  animation: hero-rise 1s var(--ease) calc(0.1s + var(--i, 0) * 80ms) backwards;
+}
+.hero-sub .hero-line > span {
+  animation-duration: 0.9s;
+  animation-delay: 0.45s;
+}
+@keyframes hero-rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+/* The lock-up. A transition, not a keyframe: useFit measures each line by
+   setting its width inline, which an animation would override. Three lines
+   and the coverline move, once; the width axis is never touched again. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .hero [data-fit] {
+    transition: font-stretch 0.9s var(--ease) calc(0.3s + var(--i, 0) * 70ms);
+  }
+  html.js .hero-sub [data-fit] {
+    transition-duration: 0.8s;
+    transition-delay: 0.6s;
+  }
+  html.js.is-loading .hero [data-fit] {
+    font-stretch: 62%;
+  }
+}
+
+.hero-figure {
+  animation: hero-draw 1.2s var(--ease) 0.12s backwards;
+}
+@keyframes hero-draw {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.hero-note .marks {
+  animation: hero-tick 0.28s steps(1, end) 0.5s backwards;
+}
+/* One square, then the other. */
+@keyframes hero-tick {
+  from {
+    opacity: 0;
+    box-shadow: 0 0 0 currentColor;
+  }
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 0 currentColor;
+  }
+}
+.hero-note-text {
+  animation: hero-print 0.7s var(--ease) 0.55s backwards;
+}
+.hero-intro::before {
+  animation: hero-rule 0.7s var(--ease) 0.6s backwards;
+}
+.hero-intro-text {
+  animation: hero-print 0.7s var(--ease) 0.66s backwards;
+}
+@keyframes hero-print {
+  from {
+    clip-path: inset(-0.3em -0.3em 100% -0.3em);
+  }
+  to {
+    clip-path: inset(-0.3em);
+  }
+}
+
+/* Out of the ground rule: the control starts above the rule and is cut off
+   at it, so it appears to be let down through a slot in the sheet. */
+.hero-actions .button,
+.hero-meta {
+  animation: hero-emerge 0.7s var(--ease) calc(0.45s + var(--i, 0) * 60ms)
+    backwards;
+}
+@keyframes hero-emerge {
+  from {
+    transform: translateY(calc(-100% - var(--drop)));
+    clip-path: inset(100% -8px -8px -8px);
+  }
+  to {
+    transform: none;
+    clip-path: inset(calc(var(--drop) * -1) -8px -8px -8px);
+  }
+}
+
+/* Where the sketch has a row of its own it stands over the spot the
+   loader's numerals leave from; let them go first. */
+@media (max-width: 559px),
+  (max-width: 760px) and (min-height: 481px),
+  (min-width: 761px) and (max-aspect-ratio: 1/1) {
+  .hero-figure {
+    animation-duration: 1.1s;
+    animation-delay: 0.35s;
+  }
+}
+
+/* ── Contrast themes ──────────────────────────────────────────────
+   A forced-colours theme repaints every background with the system's
+   canvas, and on this sheet the ink is background: the sketch is a masked
+   box, the rules and the two squares are filled ones. Left alone they
+   would all be painted out and the cover would lose its drawing and its
+   ground line. They are handed the system's own text colour instead, so
+   the sheet is still ink on paper, whatever the theme calls the two.
+   ───────────────────────────────────────────────────────────── */
+@media (forced-colors: active) {
+  .hero-figure,
+  .hero-footer::before,
+  .hero-intro::before {
+    background: CanvasText;
+  }
+  /* The second square is a shadow of the first, and a theme drops
+     shadows. Keep it, in a colour the theme itself supplies. */
+  .hero-note .marks {
+    forced-color-adjust: none;
+    color: CanvasText;
+  }
+}

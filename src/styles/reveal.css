@@ -1,0 +1,167 @@
+/* ─────────────────────────────────────────────────────────────
+   Register
+   The page's one arrival grammar, made from its own furniture. A block
+   marked [data-reveal] gets .in the first time it is seen (lib/motion.ts,
+   useReveal), and the pieces inside it arrive in this order:
+
+     .ruled     its top hairline is drawn from the left, like the loader bar
+     .line      display type rises through a mask, as the hero headline does
+     .marks     the two squares tick on, one then the other
+     .bracket   the brackets close onto their word
+     .frame     crop marks are drawn at the corners
+     .wipe      an image or plate is laid down from its base upward
+     .print     body copy is printed top to bottom, hard-edged
+
+   Stagger with style="--i: 2" (60ms a step); keep a block under ~300ms.
+   Nothing fades, blurs, or slides sideways. Hidden states exist only when
+   scripts run (html.js) and motion is welcome, so the page is complete
+   without either.
+   ───────────────────────────────────────────────────────────── */
+
+.line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.04em;
+  margin-bottom: -0.04em;
+}
+.line > span {
+  display: block;
+}
+
+.ruled {
+  position: relative;
+  border-top: 0;
+}
+.ruled::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--rule);
+  transform-origin: left;
+  pointer-events: none;
+}
+hr.rule {
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--rule);
+  transform-origin: left;
+}
+
+/* Fitted display lines (lib/motion.ts, useFit). */
+[data-fit] {
+  display: block;
+  white-space: nowrap;
+  font-stretch: calc(var(--fit, 78) * 1%);
+}
+/* Held still while lib/motion.ts measures it, children included. */
+.fit-measuring,
+.fit-measuring * {
+  transition: none !important;
+}
+
+/* Rolling characters (lib/motion.ts, createOdometer). */
+.odo {
+  display: inline-flex;
+}
+.odo-slot {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  /* Room for ascenders and descenders that overhang a tight line box. */
+  padding-block: 0.14em;
+  margin-block: -0.14em;
+  vertical-align: top;
+}
+.odo-glyph {
+  display: block;
+  white-space: pre;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-reveal] .line > span {
+    transition: transform 1s var(--ease) calc(var(--i, 0) * 60ms);
+  }
+  html.js [data-reveal]:not(.in) .line > span {
+    transform: translateY(105%);
+  }
+
+  html.js [data-reveal] .ruled::before,
+  html.js [data-reveal].ruled::before,
+  html.js [data-reveal] hr.rule {
+    transition:
+      transform 0.9s var(--ease) calc(var(--i, 0) * 60ms),
+      background-color 0.6s linear calc(var(--i, 0) * 60ms + 0.9s);
+  }
+  html.js [data-reveal]:not(.in) .ruled::before,
+  html.js [data-reveal].ruled:not(.in)::before,
+  html.js [data-reveal]:not(.in) hr.rule {
+    transform: scaleX(0);
+    background-color: var(--bone);
+  }
+
+  html.js [data-reveal] .marks {
+    transition:
+      opacity 0.01s linear calc(var(--i, 0) * 60ms),
+      box-shadow 0.01s linear calc(var(--i, 0) * 60ms + 140ms);
+  }
+  html.js [data-reveal]:not(.in) .marks {
+    opacity: 0;
+    box-shadow: 0 0 0 currentColor;
+  }
+
+  html.js [data-reveal] .bracket::before,
+  html.js [data-reveal] .bracket::after {
+    transition: transform 0.5s var(--ease) calc(var(--i, 0) * 60ms + 120ms);
+  }
+  html.js [data-reveal]:not(.in) .bracket::before {
+    transform: translateX(-0.7em);
+  }
+  html.js [data-reveal]:not(.in) .bracket::after {
+    transform: translateX(0.7em);
+  }
+
+  html.js [data-reveal] .frame {
+    transition: --tick 0.5s var(--ease) calc(var(--i, 0) * 60ms);
+  }
+  html.js [data-reveal]:not(.in) .frame {
+    --tick: 0px;
+  }
+
+  /* The settled clips of .wipe and .print stand 8px clear of the box, so a
+     focus ring on anything inside is not trimmed once the piece is in. */
+  html.js [data-reveal] .wipe {
+    transition: clip-path 0.9s var(--ease) calc(var(--i, 0) * 60ms + 200ms);
+  }
+  html.js [data-reveal]:not(.in) .wipe {
+    clip-path: inset(100% -8px -8px -8px);
+  }
+  html.js [data-reveal].in .wipe {
+    clip-path: inset(-8px);
+  }
+
+  html.js [data-reveal] .print {
+    transition: clip-path 0.7s var(--ease) calc(var(--i, 0) * 60ms + 100ms);
+  }
+  html.js [data-reveal]:not(.in) .print {
+    clip-path: inset(-8px -8px 100% -8px);
+  }
+  html.js [data-reveal].in .print {
+    clip-path: inset(-8px);
+  }
+
+  /* A fitted line waits fully condensed, then opens to its measure. */
+  html.js [data-reveal] [data-fit] {
+    transition: font-stretch 0.9s var(--ease) calc(var(--i, 0) * 70ms);
+  }
+  html.js [data-reveal]:not(.in) [data-fit] {
+    font-stretch: 62%;
+  }
+  /* One element that is both a rising line and a fitted one does both. */
+  html.js [data-reveal] .line > span[data-fit] {
+    transition:
+      transform 1s var(--ease) calc(var(--i, 0) * 60ms),
+      font-stretch 0.9s var(--ease) calc(var(--i, 0) * 70ms);
+  }
+}

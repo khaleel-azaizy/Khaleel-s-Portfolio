@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preload" as="image" href="/hero-figure.svg" type="image/svg+xml" fetchpriority="high" />
+    <link rel="preload" as="image" href="/hero-figure.svg" type="image/svg+xml" fetchpriority="high" crossorigin />
     <meta name="theme-color" content="#000000" />
     <meta
       name="description"
@@ -56,41 +56,101 @@
       rel="stylesheet"
     />
     <title>Khaleel Azaizy Software Engineer</title>
-    <!-- Loader styles live inline so the curtain paints before the app's CSS
-         and JS arrive. -->
+    <script>
+      document.documentElement.classList.add('js')
+    </script>
+    <!-- The loader is inline and self-contained so it paints before the
+         app's CSS and JS arrive. Its progress bar is the hero's own paper:
+         a sheet feeds up from the bottom edge in step with the count, and at
+         100 it has taken the screen and simply is the hero (styles/hero.css
+         plays the entrance underneath as html.is-loading is removed). -->
     <style>
+      /* The page under the loader keeps its scrollbar from the first frame,
+         so nothing on the sheet is re-set a scrollbar narrower at the
+         handover. The script below holds the scrolling itself. */
       html.is-loading {
-        overflow: hidden;
+        overflow-y: scroll;
+        /* A reload puts the page back where it was by finding the element
+           that stood at the top of the window and scrolling it there again.
+           While the loader is up the page beneath is still being set, and
+           an element caught a few pixels from its place takes the scroll
+           with it: with reduced motion, where the hero is not pinned, a
+           reload at the very top came back 17px down. With no anchors the
+           browser falls back on the number, and goes to it in one cut:
+           under the loader nothing travels. */
+        overflow-anchor: none;
+        scroll-behavior: auto;
+        background: #000;
+        color-scheme: dark;
       }
       #loader {
         position: fixed;
         inset: 0;
+        /* A phone widens its layout viewport when anything on the page runs
+           off the side, and fixed boxes grow with it. The loader stays the
+           size of the sheet. */
+        max-width: 100vw;
+        max-height: 100svh;
         z-index: 100;
         display: grid;
-        grid-template-columns: 1fr auto;
-        grid-template-rows: 68px 1fr auto auto;
-        padding: 0 clamp(16px, 3.2vw, 44px) clamp(20px, 3.4vw, 40px);
+        align-content: end;
+        /* 92px is where the hero rules its ground line: the foot of the
+           sheet, one button, the footer's padding. The numerals stand on
+           the same line. */
+        padding: 0 clamp(16px, 3.2vw, 44px) 92px;
         background: #000;
-        color: #e8e6e1;
+        /* Paper-coloured ink, blended by difference: paper on the black,
+           black on the paper, split to the pixel on the sheet's leading
+           edge. #loader is a stacking context, so the blend sees only the
+           loader's own black and paper. */
+        color: #f5f4f0;
         font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
-        transition: transform 0.9s cubic-bezier(0.76, 0, 0.24, 1);
       }
-      #loader.is-done {
-        transform: translateY(-100%);
+      /* The loader is drawn before the app's stylesheet exists and must
+         not move when it lands. That sheet resets every box to a solid
+         border of no width, and where its reduced-motion rule gives
+         everything a transition the width is seen on its way down to
+         nothing: a frame of boxes round each piece. The loader states the
+         same reset itself, so nothing is left to change. */
+      #loader,
+      #loader * {
+        box-sizing: border-box;
+        border: 0 solid;
+      }
+      .loader-sheet {
+        position: absolute;
+        inset: 0;
+        background: #f5f4f0;
+        transform: scaleY(0);
+        transform-origin: bottom;
+        will-change: transform;
+      }
+      /* The header's band: the wordmark exactly over the site's own, and
+         the headline in small. */
+      .loader-head {
+        position: absolute;
+        inset: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 68px;
+        padding: 0 clamp(16px, 3.2vw, 44px);
+        clip-path: inset(0 0 0 0);
+        mix-blend-mode: difference;
       }
       .loader-brand {
-        align-self: center;
         font-size: 21px;
         font-stretch: 82%;
         font-weight: 640;
+        line-height: 1;
         letter-spacing: -0.025em;
       }
       .loader-note {
-        align-self: center;
         display: flex;
         align-items: center;
         font-size: 12px;
         font-weight: 560;
+        line-height: 1.3;
         letter-spacing: 0.07em;
         text-transform: uppercase;
       }
@@ -101,45 +161,108 @@
         background: currentColor;
         box-shadow: 9px 0 0 currentColor;
       }
+      /* The count, and the line mask it leaves through. In a 0.78 line box
+         the baseline lies 0.724em down and a round figure overshoots it by
+         0.013em, so a mask 0.737em tall closes exactly where the numerals
+         touch the ground line. The figures are tabular and carry about
+         0.037em of blank on their left (a 1 carries more); the count is
+         hung out by that much, so its ink starts on the margin the
+         wordmark above and the headline after it both start on. */
       .loader-count {
-        grid-column: 1 / -1;
-        grid-row: 3;
-        font-size: clamp(120px, 28vw, 400px);
+        position: relative;
+        justify-self: start;
+        height: 0.737em;
+        margin-left: -0.037em;
+        padding-right: 0.04em;
+        overflow: hidden;
+        font-size: clamp(150px, 28vw, 400px);
         font-stretch: 72%;
         font-weight: 420;
         line-height: 0.78;
         letter-spacing: -0.02em;
         font-variant-numeric: tabular-nums;
+        mix-blend-mode: difference;
       }
-      .loader-bar {
-        grid-column: 1 / -1;
-        grid-row: 4;
-        height: 1px;
-        margin-top: clamp(16px, 2.4vw, 28px);
-        background: #2a2a2a;
-      }
-      .loader-bar span {
+      .loader-count span {
         display: block;
-        height: 100%;
-        background: #e8e6e1;
-        transform: scaleX(0);
-        transform-origin: left;
+      }
+      /* Set in Archivo or not at all: a fallback face would be swapped
+         out in the middle of the count. The paper feeds meanwhile. */
+      #loader:not(.is-set) .loader-head,
+      #loader:not(.is-set) .loader-count {
+        visibility: hidden;
+      }
+
+      /* Handover. The sheet has the whole screen and the hero lies under
+         it, paper on paper, so the loader's own paper and black are taken
+         away in a single frame and nothing is seen to change. What is left
+         is ink on the hero: the numerals sink into the ground line as the
+         headline rises, and the band is cut away from the top to print the
+         real header. */
+      #loader.is-done {
+        background: none;
+        pointer-events: none;
+      }
+      #loader.is-done .loader-sheet {
+        visibility: hidden;
+      }
+      #loader.is-done .loader-head,
+      #loader.is-done .loader-count {
+        color: #000;
+        mix-blend-mode: normal;
+      }
+      #loader.is-done .loader-head {
+        background: #f5f4f0;
+        clip-path: inset(100% 0 0 0);
+        transition: clip-path 0.5s cubic-bezier(0.2, 0.7, 0.1, 1) 0.1s;
+      }
+      #loader.is-done .loader-count span {
+        transform: translateY(105%);
+        transition: transform 0.5s cubic-bezier(0.76, 0, 0.24, 1);
+      }
+      /* When the hero is not what lies underneath (a restored scroll
+         position, the 404 sheet) and for reduced motion: a short fade.
+         Marked important because the app's reduced-motion sheet cuts every
+         transition on the page to nothing, and this one fade is what its
+         visitors are meant to be given instead of the handover. */
+      #loader.is-fading {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s linear !important;
+      }
+      /* Any address but the home page shows the 404 sheet, which is black
+         and one screen tall. No paper is fed over it, the count runs on the
+         black, and no scrollbar is held for a page that will not have one. */
+      #loader.is-plain .loader-sheet {
+        display: none;
+      }
+      html.is-loading:has(.is-plain) {
+        overflow-y: hidden;
+      }
+      /* Still: the sheet is down from the first frame, so it is simply the
+         loader's own ground and there is nothing to blend. The same holds
+         under a contrast theme, which repaints paper and black alike with
+         the system's canvas: a difference blend there would print the
+         numerals in the colour of their own ground. */
+      @media (prefers-reduced-motion: reduce), (forced-colors: active) {
+        #loader:not(.is-plain) {
+          background: #f5f4f0;
+          color: #000;
+        }
+        .loader-sheet {
+          display: none;
+        }
+        .loader-head,
+        .loader-count {
+          mix-blend-mode: normal;
+        }
       }
       @media (max-width: 760px) {
-        #loader {
-          grid-template-rows: 60px 1fr auto auto;
+        .loader-head {
+          height: 60px;
         }
         .loader-note {
           display: none;
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        #loader {
-          transition: opacity 0.3s;
-        }
-        #loader.is-done {
-          transform: none;
-          opacity: 0;
         }
       }
     </style>
@@ -147,26 +270,61 @@
   </head>
   <body>
     <div id="loader" aria-hidden="true">
-      <span class="loader-brand">khaleel azaizy</span>
-      <span class="loader-note"><i></i>Building products that ship</span>
-      <span class="loader-count" id="loader-count">0</span>
-      <span class="loader-bar"><span id="loader-bar"></span></span>
+      <i class="loader-sheet" id="loader-sheet"></i>
+      <div class="loader-head">
+        <span class="loader-brand">khaleel azaizy</span>
+        <span class="loader-note"><i></i>Building products that ship</span>
+      </div>
+      <span class="loader-count"><span id="loader-count">0</span></span>
     </div>
     <script>
-      /* Page loader. Counts up while the page loads, then lifts like a
-         curtain off the hero. The hero's entrance waits on html.is-loading,
-         which is removed as the curtain rises so the two play as one. */
+      /* Page loader. Counts up while the page loads and feeds the paper
+         sheet up the screen in step with the count. At 100 the sheet is the
+         hero: html.is-loading is removed in the same frame the loader lets
+         go of its paper, so the hero's entrance and the numerals' exit play
+         as one shot. */
       ;(function () {
         var root = document.documentElement
         var el = document.getElementById('loader')
         var countEl = document.getElementById('loader-count')
-        var barEl = document.getElementById('loader-bar')
+        var sheetEl = document.getElementById('loader-sheet')
         var finished = false
+        var skipped = false
+        var release = function () {}
+
+        // Any key or tap waives the minimum: the count finishes as soon as
+        // the page itself is ready.
+        function skip() {
+          skipped = true
+          release()
+        }
+        // The page has to be at its top when the sheet becomes the hero, so
+        // a wheel, a swipe or a scrolling key hurries the count and moves
+        // nothing.
+        var scrolls = { ' ': 1, Spacebar: 1, PageDown: 1, PageUp: 1, End: 1, Home: 1, ArrowDown: 1, ArrowUp: 1 }
+        function key(event) {
+          var plain = !event.ctrlKey && !event.metaKey && !event.altKey
+          if (plain && scrolls[event.key] === 1) event.preventDefault()
+          skip()
+        }
+        function hold(event) {
+          if (event.cancelable) event.preventDefault()
+          skip()
+        }
+        var active = { capture: true, passive: false }
+        function letGo() {
+          window.removeEventListener('keydown', key, true)
+          window.removeEventListener('pointerdown', skip, true)
+          window.removeEventListener('wheel', hold, active)
+          window.removeEventListener('touchmove', hold, active)
+        }
 
         function remove() {
           if (el && el.parentNode) el.parentNode.removeChild(el)
         }
         function bail() {
+          finished = true
+          letGo()
           root.classList.remove('is-loading')
           remove()
         }
@@ -188,19 +346,52 @@
 
           function render(value) {
             countEl.textContent = String(Math.round(value))
-            barEl.style.transform = 'scaleX(' + value / 100 + ')'
+            sheetEl.style.transform = 'scaleY(' + value / 100 + ')'
+          }
+
+          // Only the home page has the paper hero under the loader.
+          if (!/^\/(index\.html)?$/.test(window.location.pathname)) {
+            el.classList.add('is-plain')
+          }
+
+          // The numerals wait for their face, but not for long.
+          function set() {
+            el.classList.add('is-set')
+          }
+          if (document.fonts && document.fonts.load) {
+            document.fonts.load('420 1em Archivo', '0123456789').then(set, set)
+            setTimeout(set, 800)
+          } else set()
+
+          // The sheet can only become the hero if the hero is what lies
+          // under it: mounted, at the top of the page, filling the window.
+          // Not so on the 404 sheet, or when the browser has restored a
+          // scroll position further down.
+          function heroUnder() {
+            var hero = document.getElementById('home')
+            if (!hero || window.scrollY > 1) return false
+            var box = hero.getBoundingClientRect()
+            return box.top < 1 && box.bottom > root.clientHeight - 1
           }
 
           function exit() {
             if (finished) return
             finished = true
-            el.classList.add('is-done')
-            // Start the hero as the curtain uncovers it, not before.
-            setTimeout(function () {
-              root.classList.remove('is-loading')
-            }, reduce ? 0 : 380)
-            el.addEventListener('transitionend', remove)
-            setTimeout(remove, 1400)
+            letGo()
+            var handover = !reduce && heroUnder()
+            el.classList.add(handover ? 'is-done' : 'is-fading')
+            root.classList.remove('is-loading')
+            // The loader is taken away when the last thing on it has
+            // finished: the band's cut in a handover, the fade otherwise.
+            // A busy main thread starts a transition late, so a clock alone
+            // would cut it short; the timer is only the backstop for a
+            // transition that never runs.
+            var lastOut = handover ? el.querySelector('.loader-head') : el
+            var property = handover ? 'clip-path' : 'opacity'
+            lastOut.addEventListener('transitionend', function (event) {
+              if (event.target === lastOut && event.propertyName === property) remove()
+            })
+            setTimeout(remove, handover ? 1500 : 1000)
           }
 
           function tick(now) {
@@ -215,10 +406,17 @@
             if (ready && 100 - shown < 0.6) shown = 100
             render(shown)
             if (shown >= 100) {
-              setTimeout(exit, reduce ? 0 : 160)
+              // One beat on the full sheet before the numerals go.
+              setTimeout(exit, skipped ? 0 : 120)
               return
             }
             requestAnimationFrame(tick)
+          }
+
+          function done() {
+            ready = true
+            // Reduced motion has no count to finish.
+            if (reduce) exit()
           }
 
           var loaded = new Promise(function (resolve) {
@@ -227,26 +425,135 @@
           })
           var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()
           var minimum = new Promise(function (resolve) {
+            release = resolve
             setTimeout(resolve, minTime)
           })
-          Promise.all([loaded, fonts, minimum]).then(function () {
-            ready = true
-          })
+          Promise.all([loaded, fonts, minimum]).then(done)
+
+          window.addEventListener('keydown', key, true)
+          window.addEventListener('pointerdown', skip, true)
+          window.addEventListener('wheel', hold, active)
+          window.addEventListener('touchmove', hold, active)
+
           // Never hold the page hostage to a slow font or image.
-          setTimeout(function () {
-            ready = true
-          }, 4500)
+          setTimeout(done, 4500)
           // A hidden tab pauses animation frames; finish without them.
           setTimeout(function () {
             if (!finished) bail()
           }, 9000)
 
-          requestAnimationFrame(tick)
+          if (reduce) {
+            // Still: the sheet is down and the count complete from the first
+            // frame, and the loader fades when the page is ready.
+            render(100)
+          } else {
+            requestAnimationFrame(tick)
+          }
         } catch (error) {
           bail()
         }
       })()
     </script>
+    <!-- With scripts off there is no app to mount and the loader is hidden
+         (the noscript style in the head), which would leave the bare black
+         of the page. So the cover is set by hand: the same paper, the same
+         face, the headline at the widths the fit gives its three lines, and
+         under the ground rule the three ways to reach its author. Every
+         word of it is the page's own. -->
+    <noscript>
+      <div
+        style="
+          position: absolute;
+          inset: 0 0 auto;
+          box-sizing: border-box;
+          display: flex;
+          flex-direction: column;
+          min-height: 100vh;
+          min-height: 100svh;
+          padding: 0 clamp(16px, 3.2vw, 44px) 24px;
+          background: #f5f4f0;
+          color: #000;
+          color-scheme: light;
+          font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+        "
+      >
+        <p
+          style="
+            display: flex;
+            align-items: center;
+            height: 68px;
+            margin: 0;
+            font-size: 21px;
+            font-stretch: 82%;
+            font-weight: 640;
+            line-height: 1;
+            letter-spacing: -0.025em;
+          "
+        >
+          khaleel azaizy
+        </p>
+        <h1
+          style="
+            margin: clamp(24px, 5vh, 64px) 0 0;
+            font-size: clamp(54px, 9.4vw, 172px);
+            font-weight: 420;
+            line-height: 0.88;
+            letter-spacing: -0.012em;
+            text-transform: uppercase;
+          "
+        >
+          <span style="display: block; font-stretch: 87%">Building</span>
+          <span style="display: block; font-stretch: 71.4%">products</span>
+          <span style="display: block; font-stretch: 78.7%">that ship</span>
+        </h1>
+        <p
+          style="
+            margin: 28px 0 0;
+            font-size: 12px;
+            font-weight: 560;
+            line-height: 1.3;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+          "
+        >
+          Full-stack software engineer
+        </p>
+        <p style="max-width: 34em; margin: 14px 0 28px; font-size: 15px; line-height: 1.55">
+          Khaleel Azaizy is a full-stack software engineer in Israel building web products with React, Node.js,
+          Firebase, and Python.
+        </p>
+        <p
+          style="
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0 28px;
+            margin: auto 0 0;
+            padding-top: 20px;
+            border-top: 1px solid;
+            font-size: 12px;
+            font-weight: 560;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+          "
+        >
+          <a
+            href="mailto:khaleelazaizy@gmail.com"
+            style="display: inline-flex; align-items: center; min-height: 48px; color: inherit; text-decoration: underline; text-underline-offset: 4px"
+            >khaleelazaizy@gmail.com</a
+          >
+          <a
+            href="https://github.com/khaleel-azaizy"
+            style="display: inline-flex; align-items: center; min-height: 48px; color: inherit; text-decoration: underline; text-underline-offset: 4px"
+            >GitHub</a
+          >
+          <a
+            href="https://linkedin.com/in/khaleel-azaizy"
+            style="display: inline-flex; align-items: center; min-height: 48px; color: inherit; text-decoration: underline; text-underline-offset: 4px"
+            >LinkedIn</a
+          >
+        </p>
+      </div>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

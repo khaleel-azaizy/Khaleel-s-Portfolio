@@ -1,0 +1,565 @@
+/* ─────────────────────────────────────────────────────────────
+   Work vortex
+   The index as a funnel: the section is several screens tall, its stage
+   pins, and the scroll through it turns the helix (see Vortex.tsx, which
+   places every card each frame).
+
+   The cards answer the scroll and a click, nothing else: no rule in this
+   file gives .vortex-card a hover state. What moves under the hand is the
+   furniture around them, the crop marks, the count, the strip of squares.
+   ───────────────────────────────────────────────────────────── */
+.vortex {
+  --step: 34vh;
+  position: relative;
+  /* vh first, for a browser that has not heard of the small viewport. */
+  height: calc(100vh + var(--steps) * var(--step));
+  height: calc(100svh + var(--steps) * var(--step));
+  /* The hero stays pinned behind the page; this sheet has to cover it. */
+  background: var(--void);
+  /* Land with the stage pinned, not a header's height short of it. */
+  scroll-margin-top: calc(var(--header-h) * -1);
+}
+.vortex-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  /* clip, where supported: focusing an off-stage card must not scroll it. */
+  overflow: clip;
+  isolation: isolate;
+  /* A sideways flick turns one card. Up and down stay the page's, and so
+     does a pinch. */
+  touch-action: pan-y pinch-zoom;
+}
+.vortex-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* The funnel runs off the bottom of the frame into black, under the count. */
+.vortex-stage::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  height: 24%;
+  background: linear-gradient(transparent, #000 88%);
+  pointer-events: none;
+}
+.vortex-cards {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Cards start out of the pointer's way; the engine lets one take clicks
+   only while it is visible on its orbit. */
+.vortex-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(440px, 84vw);
+  height: 304px;
+  padding: 20px 22px 18px;
+  border: 1px solid #303030;
+  background: var(--carbon);
+  color: var(--bone);
+  text-align: left;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.28s var(--ease),
+    color 0.28s var(--ease),
+    border-color 0.28s var(--ease);
+}
+/* Depth: cards sink into the black as they turn to the back. The black is
+   a sheet of its own inside the card, and the engine writes its opacity
+   straight onto it. (As a custom property on the card it was inherited by
+   everything in the card, so each frame restyled nine whole cards and
+   painted them again; this way the compositor does it alone.) The pointer
+   goes through it to the card. */
+.vortex-card-shade {
+  position: absolute;
+  inset: -1px;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+/* On paper a card is a line of the ledger, and nothing is laid over it. */
+@media print {
+  .vortex-card-shade {
+    display: none;
+  }
+}
+/* Crop marks on the card that has landed at the front (.is-docked comes a
+   little after .is-front, once the card has stopped turning). They wait a
+   little too wide and close onto it, a registration click, and are gone
+   the moment it moves on. Only this pseudo-element moves; the card under
+   it stays where the helix put it. */
+.vortex-card::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  opacity: 0;
+  transform: scale(1.09);
+  background:
+    linear-gradient(var(--bone), var(--bone)) top left / 14px 1px no-repeat,
+    linear-gradient(var(--bone), var(--bone)) top left / 1px 14px no-repeat,
+    linear-gradient(var(--bone), var(--bone)) top right / 14px 1px no-repeat,
+    linear-gradient(var(--bone), var(--bone)) top right / 1px 14px no-repeat,
+    linear-gradient(var(--bone), var(--bone)) bottom left / 14px 1px no-repeat,
+    linear-gradient(var(--bone), var(--bone)) bottom left / 1px 14px no-repeat,
+    linear-gradient(var(--bone), var(--bone)) bottom right / 14px 1px no-repeat,
+    linear-gradient(var(--bone), var(--bone)) bottom right / 1px 14px no-repeat;
+}
+.vortex-card.is-front {
+  border-color: var(--bone);
+  background: var(--bone);
+  color: var(--void);
+}
+.vortex-card.is-docked::before {
+  opacity: 1;
+  transform: none;
+  transition: transform 0.26s var(--ease);
+}
+/* Pressing the docked card pinches the marks six pixels onto it for as long
+   as the press lasts. */
+.vortex-card.is-docked:active::before {
+  transform: scale(0.974, 0.963);
+  transition-duration: 0.12s;
+}
+.vortex-card > span {
+  display: block;
+}
+.vortex-card-top {
+  display: flex !important;
+  justify-content: space-between;
+  gap: 16px;
+}
+.vortex-card-title {
+  margin-top: 20px;
+  font-size: clamp(27px, 2.5vw, 36px);
+  font-stretch: 78%;
+  font-weight: 520;
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+.vortex-card-meta {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  color: var(--ash);
+}
+.vortex-card-meta i {
+  width: 4px;
+  height: 4px;
+  background: currentColor;
+}
+.vortex-card-text {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin-top: 14px;
+  font-size: var(--text-body);
+  line-height: 1.45;
+  color: #b9b7b2;
+}
+.vortex-card-foot {
+  display: flex !important;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+}
+.vortex-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-height: 25px;
+  overflow: hidden;
+}
+.vortex-card-tags span {
+  padding: 4px 8px;
+  border: 1px solid var(--rule);
+  font-size: var(--text-label);
+  font-weight: 500;
+  line-height: 15px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+.vortex-card-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 4px;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.28s var(--ease);
+}
+.vortex-card-open svg {
+  width: 14px;
+  height: 14px;
+}
+.is-front .vortex-card-open {
+  opacity: 1;
+}
+.is-front .vortex-card-meta {
+  color: #55534e;
+}
+.is-front .vortex-card-text {
+  color: #2e2d2a;
+}
+.is-front .vortex-card-tags span {
+  border-color: rgb(0 0 0 / 0.3);
+  color: #3b3a37;
+}
+.vortex-card:focus-visible {
+  outline-offset: 14px;
+}
+
+/* Title and controls above the storm, the count below it. */
+.vortex-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.vortex-hud button,
+.vortex-hud a {
+  pointer-events: auto;
+}
+/* A solid band with a rule at its foot. Cards thrown out over the top slide
+   behind it like sheets under a guide, so their text never shows through
+   the title or the filters. */
+.vortex-head {
+  position: relative;
+  padding: calc(var(--header-h) + 22px) var(--gutter) 22px;
+  background: var(--void);
+  pointer-events: auto;
+}
+.vortex-head hr.rule {
+  position: absolute;
+  inset: auto 0 0;
+}
+.vortex-hud .index-head {
+  align-items: flex-start;
+  margin-bottom: 0;
+}
+.vortex-hud .index-head h2 {
+  font-size: clamp(30px, 3.7vw, 62px);
+}
+.vortex-foot {
+  /* The count's size, named so the guide across from it can find the
+     count's baseline. */
+  --num: clamp(56px, 8.4vw, 140px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 0 var(--gutter) 24px;
+}
+/* 0 while the stage is pinned, 1 a screen after it lets go. Written on the
+   foot by the engine on every frame of the leave, and registered so that
+   it stops there: nothing inside the foot is restyled for it. */
+@property --out {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+/* Leaving the helix, the last card keeps climbing after the pin lets go.
+   The readout goes up with it and thins out, rather than riding away as a
+   block. Scrubbed by the scroll, so it runs backwards on the way back in.
+   (The title band does not thin: it stays solid and slides under the site
+   header, or the cards behind it would show through after all.) */
+@media (prefers-reduced-motion: no-preference) {
+  .vortex-foot {
+    transform: translateY(calc(var(--out, 0) * -22vh));
+    opacity: calc(1 - var(--out, 0) * var(--thin, 1.8));
+  }
+}
+/* Hung in the margin by the zero's side bearing, so the figure's stroke
+   and the label under it start on the same line. (Nine projects: every
+   count leads with a zero.) */
+.vortex-num {
+  margin-left: -0.033em;
+  font-size: var(--num);
+  line-height: 0.78;
+}
+.vortex-num sub {
+  bottom: 0;
+  margin-left: 0.3em;
+  font-size: max(0.2em, var(--text-label));
+  font-stretch: 100%;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  vertical-align: baseline;
+  color: var(--ash);
+}
+/* The total rolls too, when a filter changes it. Preflight gives sub a
+   line-height of 0, which would leave its digits no slot to roll in. */
+.vortex-num sub .odo {
+  line-height: 1;
+}
+/* Set again each time a card docks (Vortex.tsx wipes it in from the left);
+   the box hugs the words so the wipe runs their length and no further. */
+.vortex-now {
+  width: fit-content;
+  min-height: 1.3em;
+  margin-top: 14px;
+  white-space: nowrap;
+}
+/* Two lines, set against the two on the left. The hint stands on the
+   count's baseline, which rides above the foot of its tight line box by a
+   share of the figure size (measured, not guessed: 0.061 of it, less the
+   fixed leading between the lines), and the squares stand on the baseline
+   of the line under the count. */
+.vortex-guide {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: calc(8.7px + var(--num) * 0.061);
+}
+.vortex-hint {
+  display: flex;
+  align-items: baseline;
+  text-align: right;
+}
+.hint-coarse {
+  display: none;
+}
+@media (hover: none) {
+  .hint-fine {
+    display: none;
+  }
+  .hint-coarse {
+    display: inline;
+  }
+}
+/* After the first arrow key the hint is set again as a key legend:
+   [ ← ] [ → ] turn, [ ↵ ] open. */
+.hint-keys > span:last-child {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6em;
+}
+.hint-keys kbd {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--bone);
+}
+.hint-keys kbd::before {
+  content: '[';
+  content: '[' / '';
+}
+.hint-keys kbd::after {
+  content: ']';
+  content: ']' / '';
+}
+.hint-keys svg {
+  width: 13px;
+  height: 13px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hint-keys {
+    animation: vortex-set 0.3s var(--ease-cut) both;
+  }
+}
+@keyframes vortex-set {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* One square per card, as on a printer's control strip, and a scrubber:
+   press a square or drag along the row. The row is 44px tall to the hand
+   and hangs past its squares, so they, not the hit area, keep the margin.
+   --pitch is the distance from one square to the next; --reach is how far
+   the strip runs past its end squares, the same as it does above and below
+   them, so the focus ring stands off the row evenly on all four sides. */
+.vortex-ticks {
+  --sq: 10px;
+  --pitch: 26px;
+  --reach: calc((44px - var(--sq)) / 2);
+  display: flex;
+  justify-content: flex-end;
+  height: 44px;
+  padding-inline: calc(var(--reach) - (var(--pitch) - var(--sq)) / 2);
+  /* The 44px is the hand's; the row takes 16px of the layout, and sits
+     2px high in it so the squares' ground line is the label's baseline. */
+  margin: -16px calc(var(--reach) * -1) -12px 0;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.vortex-ticks i {
+  display: grid;
+  flex: 0 0 var(--pitch);
+  place-items: center;
+}
+.vortex-ticks i::before {
+  content: '';
+  width: var(--sq);
+  height: var(--sq);
+  background: #3a3a3a;
+  /* The lit square grows from its base: every square keeps one ground line. */
+  transform-origin: 50% 100%;
+  transition: transform 0.2s var(--ease);
+}
+@media (hover: hover) {
+  .vortex-ticks i:hover::before {
+    background: var(--ash);
+  }
+}
+.vortex-ticks i.is-on::before {
+  background: var(--bone);
+  transform: scale(1.4);
+}
+/* The row is set flush right, so its last square stands on the margin and
+   grows away from it. */
+.vortex-ticks i:last-child::before {
+  transform-origin: 100% 100%;
+}
+.vortex-ticks:focus-visible {
+  outline-offset: -7px;
+}
+
+/* Under a finger the title band's controls have 44px of reach without a
+   taller block of ink, by the recipe they use over the ledger (styles/
+   work-index.css): the transparent border is the reach, the fill stops at
+   the padding box, and the margins take the border back so every word
+   keeps its place. The focus ring is drawn in close to the ink, where the
+   strip a phone scrolls them in cannot trim it. */
+@media (max-width: 760px), (pointer: coarse) {
+  .vortex-hud .bracket {
+    margin: -9px;
+    border: 9px solid transparent;
+    background-clip: padding-box;
+    outline-offset: -6px;
+  }
+}
+
+@media (max-width: 760px) {
+  /* The vortex keeps its controls to one strip that scrolls sideways, layout
+     switch first, so the cards have the screen. The strip fades out over
+     its last sixth to say there is more, and carries that much spare room
+     after the last filter (as the same strip does over the ledger, styles/
+     work-index.css): run to its end, the last word stands clear of the
+     fade and does not read as switched off. */
+  .vortex-head {
+    padding-top: calc(var(--header-h) + 14px);
+    padding-bottom: 14px;
+  }
+  .vortex-hud .index-head {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .vortex-hud .index-tools {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 22px;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter) calc(16% + var(--gutter));
+    /* What the keyboard brings into view (Vortex.tsx) stops on the margin
+       at one end and short of the fade at the other. The nine pixels are
+       the word's transparent reach. */
+    scroll-padding-inline: calc(var(--gutter) - 9px) calc(16% + var(--gutter));
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 84%, transparent);
+    mask-image: linear-gradient(90deg, #000 84%, transparent);
+  }
+  .vortex-hud .index-tools::-webkit-scrollbar {
+    display: none;
+  }
+  .vortex-hud .index-filters {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+  .vortex-hud .index-filters:last-child {
+    order: -1;
+  }
+  /* The strip clips whatever stands proud of it, so here it gives up the
+     nine pixels of reach above and below and the words keep theirs: the
+     band stays the height of its ink. */
+  .vortex-hud .bracket {
+    margin-block: 0;
+    white-space: nowrap;
+  }
+  .vortex-hud .index-tools {
+    margin-block: -9px;
+  }
+  /* The count, its line, then the squares as a rule across the sheet's
+     foot: one pitch for the full index, so a filtered list is simply a
+     shorter run from the same margin. On a phone the cards are as wide as
+     the sheet, so the funnel has to be black by the time it reaches the
+     count or the cards below show through the figures. The fade starts
+     under the docked card and its marks (--cy is the helix's centre, from
+     Vortex.tsx; the card at rest is 268px tall) and ends where the foot
+     begins, 130px up. */
+  .vortex-stage::after {
+    inset: calc(var(--cy, 52%) + 144px) 0 0;
+    height: auto;
+    background: linear-gradient(transparent, #000 calc(100% - 130px));
+  }
+  .vortex-foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  .vortex-guide {
+    align-items: stretch;
+  }
+  .vortex-hint {
+    display: none;
+  }
+  .vortex-ticks {
+    justify-content: flex-start;
+    padding-inline: 0;
+    /* Solved so the first and last of a full row stand on the two margins:
+       pitch = (measure - square) / (squares - 1). */
+    margin: 0
+      calc(((100% - var(--sq)) / max(var(--of, 9) - 1, 1) - var(--sq)) / -2);
+  }
+  .vortex-ticks i {
+    flex-basis: calc(100% / var(--of, 9));
+  }
+  /* Here the row starts on the left margin, and only a full one reaches
+     the right. */
+  .vortex-ticks i:last-child::before {
+    transform-origin: 50% 100%;
+  }
+  .vortex-ticks i:first-child::before {
+    transform-origin: 0 100%;
+  }
+  .vortex-ticks[data-full] i:last-child::before {
+    transform-origin: 100% 100%;
+  }
+}

@@ -1,0 +1,204 @@
+/* ─────────────────────────────────────────────────────────────
+   404
+   A black sheet for an address that does not exist (NotFound.tsx): the
+   numerals, one band of tape across them, a ground line and a way back.
+   ───────────────────────────────────────────────────────────── */
+.notfound {
+  position: relative;
+  /* Holds the tape's blending to this sheet. */
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: var(--header-h) minmax(0, 1fr) auto;
+  min-height: 100svh;
+  /* The tape runs past both edges. */
+  overflow: hidden;
+  background: var(--void);
+}
+
+/* The top row repeats the loader's and the header's: the brand at the left
+   margin, a marked label at the right. Nothing shifts when the loader
+   lifts. */
+.nf-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.nf-brand {
+  font-size: 21px;
+  font-stretch: 82%;
+  font-weight: 640;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+.nf-title {
+  display: flex;
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+/* ── The numerals ─────────────────────────────────────────────────
+   Set in the footer wordmark's voice: Archivo at its narrowest and
+   heaviest, stretched tall, the box being the ink itself. They stand on
+   the ground line at the left margin and are as large as the sheet lets
+   them be: the full height of the stage on a wide screen, the full measure
+   on a narrow one.
+
+   The numbers are the face's own, in ems, at width 62 and weight 860 with
+   the tracking below: the ink width of "404", the bearings either side of
+   it, and the height of the figures above the baseline. */
+.nf-stage {
+  position: relative;
+  /* Lets the numerals be sized from this box, in both directions. */
+  container-type: size;
+  display: flex;
+  align-items: flex-end;
+  min-height: 220px;
+  padding-top: clamp(16px, 3vh, 40px);
+}
+.nf-block {
+  --nf-ink: 1.24;
+  --nf-left: 0.01;
+  --nf-right: 0.011;
+  --nf-cap: 0.7;
+  --nf-stretch: 1.45;
+  --nf-ratio: calc(var(--nf-ink) / (var(--nf-cap) * var(--nf-stretch)));
+  position: relative;
+  flex: none;
+  /* Lets the type be sized from this box's own width. */
+  container-type: inline-size;
+  /* The first line is for browsers without container units. */
+  width: min(100%, 118vh);
+  width: min(100cqw, 100cqh * var(--nf-ratio));
+  aspect-ratio: var(--nf-ratio);
+}
+.nf-figure {
+  position: absolute;
+  inset: 0;
+  /* The nought overshoots the baseline, as round figures do. Cut flat, it
+     stands on the ground line with the fours. */
+  overflow: hidden;
+  color: var(--bone);
+  user-select: none;
+}
+/* Wider than the box by the two bearings, so the ink and not the glyph
+   boxes meets its edges. No height of its own: its bottom edge is the
+   baseline. */
+.nf-line {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--nf-left) / var(--nf-ink) * -100%);
+  right: calc(var(--nf-right) / var(--nf-ink) * -100%);
+  font-size: 0;
+  line-height: 0;
+  white-space: nowrap;
+  transform: scaleY(var(--nf-stretch));
+  transform-origin: bottom;
+}
+.nf-type {
+  display: inline-block;
+  font-size: calc(min(100vw - 2 * var(--gutter), 118vh) / var(--nf-ink));
+  font-size: calc(100cqw / var(--nf-ink));
+  font-stretch: 62%;
+  font-weight: 860;
+  line-height: 0;
+  letter-spacing: -0.015em;
+}
+/* Tracking is added after a figure; the last one must not carry any. */
+.nf-type > span {
+  letter-spacing: 0;
+}
+
+/* ── The tape ─────────────────────────────────────────────────────
+   One band, tilted as the first tape is and printed the same way. It does
+   not drift. Laid over the sheet with difference, it is bone on the black
+   and turns to black, type and all, where it crosses the numerals. */
+.nf-tape {
+  position: absolute;
+  /* Centred on the sheet across, and on the numerals' waist down: the
+     block starts at the left margin, whatever its width. */
+  left: calc(50vw - var(--gutter));
+  top: 46%;
+  width: 130vw;
+  overflow: hidden;
+  background: var(--bone);
+  color: var(--void);
+  mix-blend-mode: difference;
+  transform: translate(-50%, -50%) rotate(-7deg);
+}
+.nf-tape-row {
+  display: flex;
+  justify-content: center;
+}
+.nf-tape-item {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 11px 26px;
+  border-right: 1px solid rgb(0 0 0 / 0.28);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ── The ground line ──────────────────────────────────────────────── */
+.nf-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 28px;
+  padding-block: 14px 18px;
+}
+.nf-foot .bracket {
+  margin-left: -2px;
+}
+.nf-asked {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* An address is case sensitive: it is shown as it was typed. */
+.nf-path {
+  color: var(--bone);
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+/* The tape is pulled across from the left once the numerals are up. It
+   joins the arrival in reveal.css, under the same conditions. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .notfound .nf-tape {
+    transition: clip-path 0.7s var(--ease-cut) 0.55s;
+  }
+  html.js .notfound:not(.in) .nf-tape {
+    clip-path: inset(0 100% 0 0);
+  }
+  html.js .notfound.in .nf-tape {
+    clip-path: inset(0);
+  }
+}
+
+/* An upright sheet has the height to stand the figures taller. */
+@media (max-aspect-ratio: 4 / 5) {
+  .nf-block {
+    --nf-stretch: 2;
+  }
+}
+
+@media (max-width: 760px) {
+  .nf-tape-item {
+    padding: 9px 18px;
+    font-size: 12px;
+  }
+  .nf-foot {
+    padding-block: 6px 12px;
+  }
+  .nf-foot .bracket {
+    min-height: 44px;
+  }
+}

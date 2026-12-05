@@ -1,3 +1,8 @@
+/* What the page adds to each project in info.ts, keyed by its number: the
+   filter it falls under in the work index, and the three lines the project
+   dialog lists under its figure. Like info.ts these are plain facts: a line
+   says no more than the project's description and tags already do. */
+
 export type WorkCategory = 'Web apps' | 'AI & data' | 'Systems'
 
 export const projectDetails: Record<

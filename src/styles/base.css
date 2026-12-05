@@ -1,0 +1,309 @@
+@tailwind base;
+
+/* ─────────────────────────────────────────────────────────────
+   Tokens
+   Monochrome on true black. Status and emphasis are carried by
+   square marks and inversion, never by an accent colour.
+   ───────────────────────────────────────────────────────────── */
+:root {
+  --void: #000000;
+  --carbon: #121212;
+  --rule: #2a2a2a;
+  --ash: #8f8f8f;
+  --bone: #e8e6e1;
+  --paper: #f5f4f0;
+  --font: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --gutter: clamp(16px, 3.2vw, 44px);
+  --col-gap: clamp(12px, 1.6vw, 24px);
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --ease-cut: cubic-bezier(0.76, 0, 0.24, 1);
+  --header-h: 68px;
+  /* Three text sizes below display: label, body, standfirst. */
+  --text-label: 12px;
+  --text-body: 15px;
+  --text-standfirst: clamp(21px, 2.3vw, 34px);
+  /* Controls take their ink from the sheet they sit on. A light sheet
+     (the hero) swaps these two. */
+  --b-ink: var(--bone);
+  --b-on: var(--void);
+  color-scheme: dark;
+}
+
+html {
+  background: var(--void);
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--header-h);
+  /* A tap answers in the page's own ink (the :active states), not in the
+     browser's blue wash. */
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  margin: 0;
+  background: var(--void);
+  color: var(--bone);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+::selection {
+  background: var(--bone);
+  color: var(--void);
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+img {
+  display: block;
+  max-width: 100%;
+}
+/* Preflight makes svg a block; icons here sit inside lines of text. */
+svg {
+  display: inline-block;
+  flex-shrink: 0;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+:focus-visible {
+  outline: 2px solid var(--bone);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.skip-link {
+  position: fixed;
+  left: var(--gutter);
+  top: -64px;
+  z-index: 100;
+  padding: 12px 16px;
+  background: var(--bone);
+  color: var(--void);
+  font-weight: 600;
+}
+.skip-link:focus {
+  top: 12px;
+}
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Type roles
+   ───────────────────────────────────────────────────────────── */
+.display {
+  font-stretch: 78%;
+  font-weight: 420;
+  text-transform: uppercase;
+  line-height: 0.88;
+  letter-spacing: -0.012em;
+}
+.label {
+  font-size: 12px;
+  font-weight: 560;
+  line-height: 1.3;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.muted {
+  color: var(--ash);
+}
+
+/* Two squares: the page's one recurring mark. */
+.marks {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  margin-right: 17px;
+  background: currentColor;
+  box-shadow: 9px 0 0 currentColor;
+  vertical-align: 0.12em;
+}
+.mark {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  vertical-align: 0.08em;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Controls
+   ───────────────────────────────────────────────────────────── */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid var(--b-ink);
+  color: var(--b-ink);
+  font-size: 13px;
+  font-weight: 560;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  /* Hover floods the button with ink from its base upward, the same
+     gesture as the sketch being drawn and the loader's sheet feeding in. */
+  background: linear-gradient(var(--b-ink), var(--b-ink)) no-repeat left bottom /
+    100% 0%;
+  transition:
+    background-size 0.4s var(--ease),
+    color 0.25s var(--ease);
+}
+.button:hover,
+.button:focus-visible {
+  background-size: 100% 100%;
+  color: var(--b-on);
+}
+.button-solid {
+  background-position: left top;
+  background-size: 100% 100%;
+  color: var(--b-on);
+}
+.button-solid:hover,
+.button-solid:focus-visible {
+  background-size: 100% 0%;
+  color: var(--b-ink);
+}
+.button svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* [ Bracketed ] text links, as on a printed index. */
+.bracket {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  padding: 4px 2px;
+  font-size: 12px;
+  font-weight: 560;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+/* The brackets are drawn, not said: where the alternative-text form is
+   understood, a link's name is its word alone. */
+.bracket::before {
+  content: '[';
+  content: '[' / '';
+}
+.bracket::after {
+  content: ']';
+  content: ']' / '';
+}
+/* Hover only where a pointer can leave again: on a touch screen a tapped
+   bracket would otherwise stay inverted until the next tap elsewhere. */
+.bracket:active,
+.bracket[aria-pressed='true'] {
+  background: var(--bone);
+  color: var(--void);
+}
+@media (hover: hover) {
+  .bracket:hover {
+    background: var(--bone);
+    color: var(--void);
+  }
+}
+.bracket svg {
+  width: 13px;
+  height: 13px;
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--rule);
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    color 0.15s;
+}
+.icon-button:hover {
+  border-color: var(--bone);
+  background: var(--bone);
+  color: var(--void);
+}
+.icon-button svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Layout
+   ───────────────────────────────────────────────────────────── */
+.shell {
+  padding-inline: var(--gutter);
+}
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+}
+
+/* Corner ticks frame an image like crop marks on a proof. --tick is the
+   length of each mark; reveal.css draws it in from nothing. */
+@property --tick {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 14px;
+}
+.frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 10px;
+  /* Said again for a browser that does not register properties: there the
+     marks stand at full length and are simply not drawn in. */
+  --tick: 14px;
+  background:
+    linear-gradient(currentColor, currentColor) top left / var(--tick) 1px no-repeat,
+    linear-gradient(currentColor, currentColor) top left / 1px var(--tick) no-repeat,
+    linear-gradient(currentColor, currentColor) top right / var(--tick) 1px no-repeat,
+    linear-gradient(currentColor, currentColor) top right / 1px var(--tick) no-repeat,
+    linear-gradient(currentColor, currentColor) bottom left / var(--tick) 1px no-repeat,
+    linear-gradient(currentColor, currentColor) bottom left / 1px var(--tick) no-repeat,
+    linear-gradient(currentColor, currentColor) bottom right / var(--tick) 1px no-repeat,
+    linear-gradient(currentColor, currentColor) bottom right / 1px var(--tick) no-repeat;
+}
+
+.section {
+  padding-block: clamp(80px, 12vw, 168px);
+}
+
+@media (max-width: 760px) {
+  :root {
+    --header-h: 60px;
+  }
+}

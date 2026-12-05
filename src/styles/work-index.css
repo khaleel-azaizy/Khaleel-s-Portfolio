@@ -1,0 +1,400 @@
+/* ─────────────────────────────────────────────────────────────
+   Work index
+   The heading and its controls are shared with the spiral, whose HUD
+   restyles them (styles/vortex.css). The List view under them is a
+   printed ledger on the page's twelve columns: a number column, the
+   title run out toward its type on a leader of small squares, years
+   in tabular figures, and a header that stands on a double rule.
+   It is what a visitor who has asked for less motion, or whose window
+   is short, gets in place of the spiral (Projects.tsx).
+   ───────────────────────────────────────────────────────────── */
+.index-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 36px;
+}
+.index-head h2 {
+  font-size: clamp(44px, 6.4vw, 112px);
+}
+.index-head h2 sup {
+  margin-left: 0.15em;
+  font-size: 0.24em;
+  font-stretch: 100%;
+  font-weight: 500;
+  letter-spacing: 0;
+  /* 2.6em, less whatever the 10px floor below has added to a figure's
+     height (0.69 of its size): where the heading is small enough for the
+     floor to hold the count up, the count grows downward from the height
+     its figures already top out at. Above the floor that is nothing. */
+  vertical-align: calc(2.6em - 0.69 * (max(1em, 10px) - 1em));
+}
+/* The count is part of the heading's name, and is never set under 10px:
+   in the spiral's heading on a phone it would otherwise be 7. */
+.index-head h2 sup span {
+  font-size: max(1em, 10px);
+}
+.index-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 32px;
+}
+.index-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.index-filters .bracket span {
+  color: var(--ash);
+}
+.index-filters .bracket[aria-pressed='true'] span,
+.index-filters .bracket:hover span {
+  color: inherit;
+}
+
+/* Over the ledger the heading is set at section size and keeps its row.
+   The controls stand on its foot at the right margin, and fold onto two
+   lines there, filters over layout, before they would drop under it. */
+@media (min-width: 1001px) {
+  .work-index .index-head {
+    flex-wrap: nowrap;
+  }
+  .work-index .index-head h2 {
+    flex: none;
+  }
+}
+/* Narrower, they take a row of their own: filters from the left margin,
+   layout on the right one. */
+@media (max-width: 1000px) {
+  .work-index .index-tools {
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+}
+
+/* ── The ledger ──────────────────────────────────────────────── */
+
+.work-index {
+  /* How far a held row overhangs the measure, so the type inside it
+     stays on the columns. */
+  --row-over: 12px;
+  --leader-step: 9px;
+  padding-top: clamp(32px, 4vw, 56px);
+}
+
+/* Header and rows share one set of columns.
+     No. 1 / Project 2-5 / Type 6-7 / Built with 8-10 / Year 11 / Status 12 */
+.index-columns,
+.index-cells {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  align-items: baseline;
+}
+.index-num {
+  grid-column: 1;
+}
+.index-name {
+  grid-column: 2 / span 4;
+}
+.index-type {
+  grid-column: 6 / span 2;
+}
+.index-stack {
+  grid-column: 8 / span 3;
+}
+.index-year {
+  grid-column: 11;
+  justify-self: end;
+}
+.index-status {
+  grid-column: 12;
+  justify-self: end;
+}
+
+/* The double rule: the header's own hairline, and two pixels under it
+   the first row's. */
+.index-columns {
+  padding-bottom: 12px;
+  color: var(--ash);
+}
+.index-list {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ── One row ──────────────────────────────────────────────────
+   --held is the row's one switch: 0 at rest, 1 under the pointer, a
+   press, or keyboard focus. Held, the row floods with bone from its
+   base upward, as a button and a toolkit line do; its title opens on
+   the width axis into the leader and its number goes heavy. The row
+   steps forward and no column moves. */
+.index-row {
+  --held: 0;
+  position: relative;
+  /* The row is its own sheet: its type is knocked out of the flood
+     and of nothing beneath the row. */
+  isolation: isolate;
+  display: block;
+  width: calc(100% + var(--row-over) * 2);
+  margin-inline: calc(var(--row-over) * -1);
+  padding: 0 var(--row-over);
+  text-align: left;
+  background: linear-gradient(var(--bone), var(--bone)) no-repeat left bottom /
+    100% calc(var(--held) * 100%);
+  transition: background-size var(--flood, 0.32s) var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+/* Set in bone and printed in difference: bone on the black page, black
+   on the flood, cut along the flood's edge while it rises. Ash comes out
+   a dark grey there, so the quiet columns stay quiet on either ground. */
+.index-cells {
+  padding-block: 20px;
+  color: var(--bone);
+  font-size: var(--text-body);
+  line-height: 24px;
+  mix-blend-mode: difference;
+}
+@media (hover: hover) {
+  .index-row:hover {
+    --held: 1;
+    --flood: 0.2s;
+  }
+}
+.index-row:active {
+  --held: 1;
+  --flood: 0.12s;
+}
+/* The flood is the focus mark, in place of the outline. */
+.index-row:focus-visible {
+  --held: 1;
+  --flood: 0.2s;
+  outline: none;
+}
+
+.index-cells .index-num {
+  color: var(--ash);
+  font-weight: calc(400 + var(--held, 0) * 400);
+}
+.index-cells .index-name {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+}
+.index-title {
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: clamp(17px, 1.55vw, 22px);
+  font-stretch: calc(82% + var(--held, 0) * 14%);
+  font-weight: 560;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .index-title {
+    transition: font-stretch 0.25s var(--ease);
+  }
+}
+/* Small squares standing on the baseline, as in the toolkit index but
+   fainter. They are counted from the type column leftward and cut to
+   whole steps, so every row's squares fall on one lattice and none is
+   sliced by the title beside it. */
+.index-leader {
+  flex: 1 1 0;
+  min-width: 0;
+  margin-left: 12px;
+  color: #3a3a3a;
+  text-align: right;
+}
+.index-leader::before {
+  content: '';
+  display: inline-block;
+  width: 100%;
+  height: 2px;
+  background: repeating-linear-gradient(
+    to left,
+    currentColor 0 2px,
+    transparent 2px var(--leader-step)
+  );
+}
+@supports (width: round(down, 100%, 9px)) {
+  .index-leader::before {
+    width: round(down, 100%, var(--leader-step));
+  }
+}
+.index-cells .index-type,
+.index-cells .index-stack {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.index-cells .index-stack,
+.index-cells .index-year,
+.index-cells .index-status {
+  color: var(--ash);
+}
+.index-cells .index-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.index-row.is-live .index-status {
+  color: var(--bone);
+}
+.index-status svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* With forced colours the system owns ink and ground: no flood and no
+   knockout, an outline instead. */
+@media (forced-colors: active) {
+  .index-row {
+    background: none;
+  }
+  .index-cells {
+    mix-blend-mode: normal;
+  }
+  .index-row:hover,
+  .index-row:focus-visible {
+    outline: 2px solid;
+    outline-offset: -2px;
+  }
+}
+
+/* Under 1280px the tools column goes, and the others take its room:
+     No. 1 / Project 2-6 / Type 7-9 / Year 10 / Status 11-12 */
+@media (max-width: 1279px) {
+  .index-stack {
+    display: none;
+  }
+  .index-name {
+    grid-column: 2 / span 5;
+  }
+  .index-type {
+    grid-column: 7 / span 3;
+  }
+  .index-year {
+    grid-column: 10;
+  }
+  .index-status {
+    grid-column: 11 / span 2;
+  }
+}
+
+/* Under a finger the controls over the ledger have 44px of reach
+   without a taller block of ink: the transparent border is the reach,
+   the fill stops at the padding box, and the margins take the border
+   back so every word keeps its place. The focus ring is drawn in close
+   to the ink. Two lines of controls stand far enough apart that their
+   reaches meet and do not overlap. */
+@media (max-width: 760px), (pointer: coarse) {
+  .work-index .index-filters .bracket {
+    margin: -9px;
+    border: 9px solid transparent;
+    background-clip: padding-box;
+    outline-offset: -6px;
+  }
+  .work-index .index-tools {
+    row-gap: 18px;
+  }
+}
+
+/* Phone: two lines to a row, the number leading the title line. No
+   header, no leaders, no change of width; the row floods under a press
+   and is well over a finger tall. */
+@media (max-width: 760px) {
+  .work-index {
+    --row-over: 10px;
+  }
+  .index-columns {
+    display: none;
+  }
+  .index-cells {
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'num title year'
+      '.   type  status';
+    column-gap: 0;
+    row-gap: 0;
+    padding-block: 13px;
+  }
+  .index-cells > * {
+    grid-column: auto;
+  }
+  .index-cells .index-num {
+    grid-area: num;
+    font-weight: 400;
+  }
+  .index-name {
+    grid-area: title;
+  }
+  .index-title {
+    font-size: 19px;
+    font-stretch: 82%;
+  }
+  .index-leader {
+    display: none;
+  }
+  .index-cells .index-type {
+    grid-area: type;
+    color: var(--ash);
+  }
+  .index-year {
+    grid-area: year;
+    padding-left: 16px;
+  }
+  .index-status {
+    grid-area: status;
+    padding-left: 16px;
+  }
+  /* The head is the strip the spiral's becomes on a phone (styles/
+     vortex.css): one line that scrolls sideways, layout switch first, so
+     going from one view to the other moves nothing under the thumb.
+     The strip fades out over its last sixth to say there is more. It
+     carries that much spare room after the last filter, so run to its
+     end the last word stands clear of the fade and does not read as
+     switched off. */
+  .work-index .index-head {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  .work-index .index-tools {
+    flex: none;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 22px;
+    margin: -9px calc(var(--gutter) * -1);
+    padding-inline: var(--gutter) calc(16% + var(--gutter));
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 84%, transparent);
+    mask-image: linear-gradient(90deg, #000 84%, transparent);
+  }
+  .work-index .index-tools::-webkit-scrollbar {
+    display: none;
+  }
+  .work-index .index-filters {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+  .work-index .index-filters:last-child {
+    order: -1;
+  }
+  /* The strip clips whatever stands proud of it, so here it gives up the
+     nine pixels above and below and the words keep theirs. */
+  .work-index .index-filters .bracket {
+    margin-block: 0;
+    white-space: nowrap;
+  }
+}

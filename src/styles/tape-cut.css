@@ -1,0 +1,75 @@
+/* ─────────────────────────────────────────────────────────────
+   Tape cut
+   A long in-page jump is hidden under one band of tape that sweeps up the
+   viewport (see TapeCut.tsx, which runs the sweep and the jump). The band
+   is the first tape again: bone, tilted seven degrees, printed with two
+   squares and a name. It only exists on screen for the half second of a
+   cut.
+   ───────────────────────────────────────────────────────────── */
+.cut {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cut.is-on {
+  display: block;
+}
+/* Tall enough to cover the screen while tilted: the viewport's height plus
+   what seven degrees lifts across its width, and a little to spare. The
+   same length is also exactly how far it has to travel to clear the frame,
+   so the sweep is written as translateY(100%), 0, and on past -100%. */
+.cut-band {
+  --cover: calc(100vh + 18vw);
+  position: absolute;
+  left: -20vw;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  width: 140vw;
+  height: var(--cover);
+  margin-top: calc(var(--cover) / -2);
+  /* Ruled along both edges like the tapes, so its leading edge is a drawn
+     line even where it crosses the paper sheet. */
+  border-block: 1px solid var(--void);
+  background: var(--bone);
+  color: var(--void);
+  transform: translateY(100%) rotate(-7deg);
+  will-change: transform;
+}
+/* The printed strip, set exactly as the tapes under the hero are. */
+.cut-row {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  width: 100%;
+  overflow: hidden;
+  border-block: 1px solid rgb(0 0 0 / 0.28);
+}
+.cut-item {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 11px 26px;
+  border-right: 1px solid rgb(0 0 0 / 0.28);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* A section that takes focus after a jump is a place, not a control. */
+[data-cut-focus]:focus,
+[data-cut-focus]:focus-visible {
+  outline: none;
+}
+
+@media (max-width: 760px) {
+  .cut-item {
+    padding: 9px 18px;
+    font-size: 12px;
+  }
+}

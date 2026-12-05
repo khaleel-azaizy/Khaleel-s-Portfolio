@@ -1,0 +1,163 @@
+/* ─────────────────────────────────────────────────────────────
+   Proof mode
+   The page showing its working (see Proof.tsx). Two fixed layers:
+
+   - the sheet: the twelve columns and four crop marks, drawn in white
+     under mix-blend-mode: difference, so every line is dark on the paper
+     sheet and light on the black ones without knowing which it is over;
+   - the slug: a strip of tape along the bottom edge carrying live
+     measurements. A printer's slug sits outside the sheet, so the columns
+     and the lower crop marks stop at the strip's top edge.
+
+   They are siblings, not parent and child: a blend only reaches the page
+   from an element that is itself in the page's stacking context.
+   ───────────────────────────────────────────────────────────── */
+:root {
+  /* The strip's height, and how far the crop marks stand in from the
+     corners of the sheet. */
+  --slug: 24px;
+  --crop: 8px;
+}
+
+.proof-sheet,
+.proof-slug {
+  position: fixed;
+  /* Over the header, whose contents sit on the same columns; under the
+     tape cut and the dialogs. */
+  z-index: 45;
+  pointer-events: none;
+}
+.proof-sheet {
+  inset: 0 0 calc(var(--slug) + env(safe-area-inset-bottom, 0px));
+  color: #fff;
+  mix-blend-mode: difference;
+}
+
+/* The columns. This is a .grid-12 in a .shell, exactly as the sections
+   are, so --gutter and --col-gap place its lines and nothing here repeats
+   their arithmetic. Each column is ruled down both edges; the channel
+   between two rules is the gap. They are drawn from the top of the sheet
+   downward, one after another. */
+.proof-grid {
+  position: absolute;
+  inset: 0;
+}
+.proof-grid i {
+  border-inline: 1px solid rgb(255 255 255 / 0.3);
+  transform-origin: top;
+  animation: proof-column 0.5s var(--ease) calc(var(--i) * 25ms) backwards;
+}
+@keyframes proof-column {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* The corners: the page's own crop marks (.frame), at the size of the
+   sheet, drawn once the columns are down. */
+.proof-crop {
+  position: absolute;
+  inset: var(--crop);
+  width: auto;
+  padding: 0;
+  animation: proof-crop 0.5s var(--ease) 0.3s backwards;
+}
+@keyframes proof-crop {
+  from {
+    --tick: 0px;
+  }
+}
+
+/* The slug. Set as the tapes are: bone, black type, ruled along its top
+   edge. It comes up from the bottom edge of the window, as everything on
+   this page comes up from its ground line. */
+.proof-slug {
+  inset: auto 0 0;
+  margin: 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  border-top: 1px solid var(--void);
+  background: var(--bone);
+  color: var(--void);
+  animation: proof-slug 0.4s var(--ease-cut) backwards;
+}
+@keyframes proof-slug {
+  from {
+    transform: translateY(100%);
+  }
+}
+/* The slug stands on the window's bottom edge, over the last strip of the
+   page. While it is up the page ends one strip later, so the name at the
+   foot of the sheet is read whole above it. */
+html.proof body {
+  padding-bottom: calc(var(--slug) + env(safe-area-inset-bottom, 0px));
+}
+/* The entries sit on the columns the sheet draws: two to an entry, each
+   starting on a column line. */
+.proof-slug-row {
+  align-items: center;
+  height: calc(var(--slug) - 1px);
+}
+.proof-cell {
+  grid-column: span 2;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.proof-key {
+  margin-right: 0.9em;
+  opacity: 0.55;
+}
+/* An id and a hash are case sensitive: they are shown as they are. */
+.proof-as-is {
+  letter-spacing: 0.03em;
+  text-transform: none;
+}
+
+/* Two columns stop being room for a key and its figure. */
+@media (max-width: 1180px) {
+  .proof-key {
+    display: none;
+  }
+}
+
+/* A phone keeps the same twelve columns. The slug is cut to what one line
+   holds: size, section, scroll. */
+@media (max-width: 760px) {
+  :root {
+    --crop: 5px;
+  }
+  .proof-crop {
+    --tick: 8px;
+  }
+  .proof-name,
+  .proof-frame,
+  .proof-commit {
+    display: none;
+  }
+  .proof-size {
+    grid-column: span 5;
+  }
+  .proof-place {
+    grid-column: span 4;
+  }
+  .proof-scroll {
+    grid-column: span 3;
+    text-align: right;
+  }
+}
+
+/* The switch is a bracket like any other. Under a finger it has 44px of
+   reach wherever it is placed, without becoming a taller block of ink
+   when it is on: the transparent border is the reach, the fill stops at
+   the padding box and the side margins take the border back, as for the
+   controls over the ledger (work-index.css). The focus ring is drawn in
+   close to the ink. */
+@media (max-width: 760px), (pointer: coarse) {
+  .bracket.proof-toggle {
+    min-height: 44px;
+    margin-inline: -10px;
+    border: 10px solid transparent;
+    background-clip: padding-box;
+    outline-offset: -7px;
+  }
+}

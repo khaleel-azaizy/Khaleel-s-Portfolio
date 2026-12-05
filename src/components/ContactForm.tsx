@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Modal } from './Modal'
-import { profile } from '../data/info'
+import { profile, projects } from '../data/info'
+import { askAbout, useAskedProject } from '../lib/projectDialog'
 
 const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xrevqraa'
 
@@ -18,6 +19,22 @@ export function ContactForm({
     'idle' | 'submitting' | 'success' | 'error'
   >('idle')
   const requestRef = useRef<AbortController | null>(null)
+
+  // Opened from a project sheet's "Ask about this project", the sheet says
+  // which one in its band and starts the message with its name. Only an
+  // empty message is started, and a start nobody wrote after is taken back
+  // on closing, so the next plain opening is plain.
+  const askedNum = useAskedProject()
+  const asked = projects.find((item) => item.num === askedNum) ?? null
+  const opening = asked ? `About ${asked.title}: ` : ''
+  useEffect(() => {
+    if (!open || !opening) return
+    setMessage((written) => (written.trim() ? written : opening))
+    return () => {
+      setMessage((written) => (written === opening ? '' : written))
+      askAbout(null)
+    }
+  }, [open, opening])
 
   useEffect(() => {
     if (!open) {
@@ -67,32 +84,44 @@ export function ContactForm({
   }
 
   return (
+    // The title and the close button are the sheet's own furniture (Modal's
+    // band); this file supplies the words and the form.
     <Modal
       open={open}
       onClose={onClose}
       titleId="contact-title"
       className="contact-modal"
+      title={status === 'success' ? 'Message sent' : 'Get in touch'}
+      kicker={
+        <>
+          <span className="marks" aria-hidden="true" />
+          {/* One run of text: the band's row is a flex line, and a number
+              in its own box would lose the space before it. */}
+          {asked ? `Contact, re ${asked.num}` : 'Contact'}
+          {asked && <span className="sr-only"> ({asked.title})</span>}
+        </>
+      }
     >
       {status === 'success' ? (
-        <div className="contact-success" role="status">
-          <h2 id="contact-title">Message sent</h2>
+        <div className="sheet-form contact-success" role="status">
+          <p className="sr-only">Message sent.</p>
           <p>
             Thanks for reaching out. I'll get back to you at the email address
             you shared.
           </p>
-          <button className="button button-solid" onClick={onClose}>
+          {/* The form, and the button that had focus, are gone: hand focus
+              to the one control left instead of dropping it on the page. */}
+          <button autoFocus className="button button-solid" onClick={onClose}>
             Back to the portfolio
           </button>
         </div>
       ) : (
-        <>
-          <h2 id="contact-title">Get in touch</h2>
-          <p className="form-intro">
-            Tell me who you are and what you have in mind. I'll reply by
-            email.
+        <div className="sheet-form">
+          <p className="form-intro print">
+            Tell me who you are and what you have in mind.
           </p>
           <form onSubmit={handleSubmit}>
-            <fieldset disabled={status === 'submitting'}>
+            <fieldset className="print" disabled={status === 'submitting'}>
               <div className="form-row">
                 <label htmlFor="contact-name">
                   Your name
@@ -144,7 +173,7 @@ export function ContactForm({
               </p>
             )}
             <div className="form-footer">
-              <span role="status">
+              <span className="print" role="status">
                 {status === 'submitting'
                   ? 'Sending your message…'
                   : "I'll reply to the email you share."}
@@ -158,10 +187,13 @@ export function ContactForm({
               </button>
             </div>
           </form>
-          <div className="form-email">
-            Or write to <a href={`mailto:${profile.email}`}>{profile.email}</a>
+          <div className="form-email ruled">
+            <span className="print">
+              Or write to{' '}
+              <a href={`mailto:${profile.email}`}>{profile.email}</a>
+            </span>
           </div>
-        </>
+        </div>
       )}
     </Modal>
   )

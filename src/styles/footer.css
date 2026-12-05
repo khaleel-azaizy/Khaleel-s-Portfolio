@@ -1,0 +1,143 @@
+/* ─────────────────────────────────────────────────────────────
+   Footer
+   A bar, a colophon, and the name. The name is the page's last loud
+   moment: it fills with ink as the scroll runs out.
+   ───────────────────────────────────────────────────────────── */
+.site-footer {
+  position: relative;
+  overflow: hidden;
+}
+.footer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 28px;
+  min-height: 44px;
+  padding-top: 14px;
+  color: var(--ash);
+}
+.footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px 24px;
+  margin-left: auto;
+  margin-right: -2px;
+  color: var(--bone);
+}
+
+/* How the site is made, in thirds under the contact index. */
+.colophon {
+  row-gap: 0;
+  margin: clamp(36px, 4.6vw, 64px) 0 0;
+}
+.colophon > div {
+  grid-column: span 4;
+}
+.colophon dt {
+  margin-bottom: 12px;
+}
+.colophon dd {
+  margin: 0;
+  line-height: 1.7;
+}
+
+/* ── The name ─────────────────────────────────────────────────────
+   Set at Archivo's narrowest and heaviest, then stretched tall: the one
+   place on the site where type is scaled rather than set. The box is the
+   ink itself, K stem to Y arm, baseline to cap line, so the name touches
+   both page margins and stands on the bottom edge of the page.
+
+   The numbers are the face's own, in ems, at width 62 and weight 860 with
+   the tracking below: the ink width of the line, the K's left bearing, the
+   Y's right bearing (negative, the arm overhangs), and the cap height. */
+.footer-wordmark {
+  --wm-ink: 5.7527;
+  --wm-left: 0.0419;
+  --wm-right: -0.0066;
+  --wm-cap: 0.688;
+  --wm-stretch: 1.45;
+  /* 0 empty, 1 full. Footer.tsx ties it to the end of the scroll; left
+     alone (no scripts, reduced motion) the name stands inked. */
+  --ink: 1;
+  position: relative;
+  /* Lets the type below be sized from this box's own width. */
+  container-type: inline-size;
+  aspect-ratio: var(--wm-ink) / calc(var(--wm-cap) * var(--wm-stretch));
+  /* Sunk one pixel into the edge: a page whose height is not a whole
+     number of pixels can then never leave a hairline under the letters. */
+  margin: clamp(36px, 5vw, 72px) 0 -1px;
+  color: var(--rule);
+  user-select: none;
+  /* Decoration: never in the way of the links above it. */
+  pointer-events: none;
+}
+/* The measure for the fit. It is wider than the box by the two bearings,
+   so fitting the type to it puts the ink, not the glyph boxes, on the
+   margins. Its font size is zero so the line has no height of its own: its
+   bottom edge is then the baseline, whatever a platform makes of the
+   face's ascent and descent. */
+.wordmark-line {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--wm-left) / var(--wm-ink) * -100%);
+  right: calc(var(--wm-right) / var(--wm-ink) * -100%);
+  font-size: 0;
+  line-height: 0;
+  white-space: nowrap;
+  transform: scaleY(var(--wm-stretch));
+  transform-origin: bottom;
+}
+.wordmark-type {
+  display: inline-block;
+  /* The ink width is known, so the size that fills the box is plain
+     division; useFit only has work to do if the face is ever redrawn. The
+     first line is for browsers without container units. */
+  font-size: calc((100vw - 2 * var(--gutter)) / var(--wm-ink));
+  font-size: calc(100cqw / var(--wm-ink));
+  font-weight: 860;
+  line-height: 0;
+  letter-spacing: -0.035em;
+  word-spacing: 0.12em;
+  text-transform: uppercase;
+}
+/* Tracking is added after a letter; the last one must not carry any, or
+   the line would be measured wider than it is inked. It must also never
+   transition: the reduced-motion sheet gives every element a 0.01ms one,
+   and the fit would then measure this letter at its previous size. */
+.wordmark-type > span {
+  letter-spacing: 0;
+  transition: none;
+}
+/* The inked twin, cut off flat at the level. At full it is cut just above
+   the cap line, so no edge of the dark setting shows through. */
+.wordmark-ink {
+  position: absolute;
+  inset: 0;
+  color: var(--bone);
+  clip-path: inset(calc((1 - var(--ink)) * 102% - 2%) -1% 0 -1%);
+}
+
+@media (max-width: 760px) {
+  .footer-bar .bracket {
+    min-height: 44px;
+  }
+  .colophon {
+    row-gap: 20px;
+  }
+  /* One entry a row, on the same twelve columns: term, then lines. */
+  .colophon > div {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+  }
+  .colophon dt {
+    grid-column: 1 / span 4;
+    margin: 0;
+    line-height: 1.7;
+  }
+  .colophon dd {
+    grid-column: 5 / -1;
+  }
+}

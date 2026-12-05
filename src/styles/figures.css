@@ -1,0 +1,28 @@
+/* ─────────────────────────────────────────────────────────────
+   Figures
+   A project without a screenshot gets a plate instead: a 16:9 canvas
+   inside crop marks, where a small diagram of the project's idea runs
+   (components/Figure.tsx, figures/*). The plate is the one true-black
+   field on the dialog's carbon sheet, as a printed plate sits on its
+   paper. It arrives with the page's own grammar: the crop marks are
+   drawn, the plate is laid down from its base, the caption is printed.
+   ───────────────────────────────────────────────────────────── */
+/* Whatever slot holds the figure spaces it; a <figure> brings margins of
+   its own, and they are taken off here. */
+.figure {
+  margin: 0;
+}
+.figure-plate {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--void);
+}
+/* The figure number on the left, how to read the plate on the right. */
+.figure-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
+  margin-top: 12px;
+}

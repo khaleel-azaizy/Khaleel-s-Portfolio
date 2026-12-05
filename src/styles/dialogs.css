@@ -1,0 +1,756 @@
+/* ─────────────────────────────────────────────────────────────
+   Dialogs
+   A dialog is one sheet pulled out of the stack and laid over the page:
+   crop marks at its corners, a bone title band, black ink below
+   (components/Modal.tsx). The project dialog and the contact form are
+   the same sheet with different contents.
+
+   Three ways in and out, one family:
+     own      the sheet is laid down from its base upward, and drops
+              back to it in 180ms
+     morph    the project sheet opens out of the card, plate or row
+              that was activated, and folds back into it (a view
+              transition; lib/projectDialog.ts)
+     reduced  it is simply there, then gone
+   ───────────────────────────────────────────────────────────── */
+
+/* The page behind a sheet holds still. Where a scrollbar was taking up
+   room (Modal.tsx checks), its gutter stays reserved, so losing the bar
+   does not shift the page, or the snapshot a morph takes of it, sideways. */
+html.has-sheet {
+  overflow: hidden;
+}
+html.keeps-gutter {
+  scrollbar-gutter: stable;
+}
+
+/* ── The sheet ───────────────────────────────────────────────── */
+
+/* The dialog's own box is only the trim: a clear margin with crop marks
+   in its corners. The sheet sits inside it. */
+.modal {
+  --trim: 10px;
+  --tick: 14px;
+  --pad: clamp(16px, 4vw, 40px);
+  --copy: #c9c7c2;
+  /* The sheet lands first; its contents hold for three steps of the
+     reveal stagger, then arrive 40ms apart. */
+  --hold: 3;
+  /* The one gap between blocks on a sheet. */
+  --gap: 28px;
+  width: min(780px, 100% - 24px);
+  max-width: none;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100svh - 24px);
+  margin: auto;
+  padding: var(--trim);
+  border: 0;
+  overflow: visible;
+  color: var(--bone);
+  /* A finger on the trim or the dim must not drag the page; pinching to
+     zoom stays everywhere. */
+  touch-action: pinch-zoom;
+  background:
+    linear-gradient(currentColor, currentColor) top left / var(--tick) 1px no-repeat,
+    linear-gradient(currentColor, currentColor) top left / 1px var(--tick) no-repeat,
+    linear-gradient(currentColor, currentColor) top right / var(--tick) 1px no-repeat,
+    linear-gradient(currentColor, currentColor) top right / 1px var(--tick) no-repeat,
+    linear-gradient(currentColor, currentColor) bottom left / var(--tick) 1px no-repeat,
+    linear-gradient(currentColor, currentColor) bottom left / 1px var(--tick) no-repeat,
+    linear-gradient(currentColor, currentColor) bottom right / var(--tick) 1px no-repeat,
+    linear-gradient(currentColor, currentColor) bottom right / 1px var(--tick) no-repeat;
+}
+/* The spec sheet takes a little more of a large screen. */
+.project-modal {
+  width: min(clamp(1020px, 58vw, 1200px), 100% - 24px);
+}
+/* Only when open: a closed dialog must stay display: none. */
+.modal[open] {
+  display: flex;
+  flex-direction: column;
+}
+/* A solid dim. Nothing behind a proof is blurred. */
+.modal::backdrop {
+  background: rgb(0 0 0 / 0.84);
+  touch-action: pinch-zoom;
+}
+
+.sheet {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  border: 1px solid var(--rule);
+  background: var(--carbon);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
+  /* A tall sheet scrolls under its band like paper under a rule; the
+     cut-off text at its foot says so without a scrollbar down the band. */
+  scrollbar-width: none;
+}
+.sheet::-webkit-scrollbar {
+  display: none;
+}
+
+/* Close: a black square in the sheet's top right corner. On the bone band
+   it is the inversion; over the black ink, once scrolled, its bone edge
+   shows. */
+.sheet-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 0;
+}
+.sheet-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-color: var(--bone);
+  background: var(--void);
+  color: var(--bone);
+}
+.sheet-close:hover {
+  border-color: var(--void);
+}
+.sheet-close:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -8px;
+}
+
+/* ── The band ────────────────────────────────────────────────── */
+
+/* The front vortex card, enlarged: number, title, status. */
+.sheet-band {
+  --i: var(--hold);
+  padding: 0 var(--pad) clamp(18px, 2.6vw, 26px);
+  background: var(--bone);
+  color: var(--void);
+}
+.sheet-band ::selection {
+  background: var(--void);
+  color: var(--bone);
+}
+/* As tall as the close button, so the labels sit on its centre line, and
+   short of it on the right. */
+.sheet-band-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  margin-right: calc(60px - var(--pad));
+}
+.sheet-band-row > span {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.sheet-band-row .marks {
+  vertical-align: 0;
+}
+.sheet-band-row .mark {
+  margin-right: 9px;
+}
+/* Sized by the sheet's width, and by the window's height so a phone on
+   its side does not give half the sheet to the title. */
+.sheet-band h2 {
+  margin-top: clamp(14px, 2.8vw, 28px);
+  font-size: clamp(44px, min(11.5vw, 16vh), 84px);
+  text-wrap: balance;
+}
+
+/* ── Project: the spec sheet ─────────────────────────────────── */
+
+/* Two columns on the page grid. Left, the data: a ruled table, then what
+   the project does. Right, the evidence: the plate or figure, then the
+   features. The one action sits at the foot of the left column, level
+   with the last feature. */
+.spec {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  row-gap: var(--gap);
+  padding: clamp(20px, 3vw, 30px) var(--pad) var(--pad);
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+.spec-data,
+.spec-show {
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-width: 0;
+}
+.spec-data {
+  grid-column: 1 / span 5;
+  /* Room for the button below, however long the copy runs. */
+  padding-bottom: calc(48px + var(--gap));
+}
+.spec-show {
+  grid-column: 6 / -1;
+}
+.spec-ask {
+  grid-column: 1 / span 5;
+  grid-row: 1;
+  align-self: end;
+  justify-self: start;
+}
+
+.spec-table {
+  margin: 0;
+}
+.spec-row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  column-gap: 16px;
+  align-items: baseline;
+  padding: 11px 0 12px;
+}
+.spec-row dt,
+.spec-features .label {
+  color: var(--ash);
+}
+.spec-row dd {
+  margin: 0;
+}
+.spec-row .mark {
+  margin-right: 9px;
+}
+.spec-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  /* The bracket's own padding, taken back so the [ sits on the column. */
+  margin: -4px -2px;
+}
+/* The row is printed in (.print leaves a clip a few pixels out), so the
+   focus ring keeps inside it. */
+.spec-links .bracket:focus-visible {
+  outline-offset: 1px;
+}
+.private-project-note {
+  color: var(--copy);
+}
+
+.spec-about {
+  padding-top: 12px;
+}
+.spec-about h3 {
+  margin-bottom: 10px;
+}
+.spec-about p {
+  color: var(--copy);
+}
+
+.spec-features {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.spec-features li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: baseline;
+  padding: 11px 0 12px;
+}
+
+/* The slot. A screenshot plate here; components/Figure.tsx fills it for
+   the projects that have none. */
+.spec-figure .figure,
+.spec-plate {
+  margin: 0;
+}
+.spec-plate .wipe {
+  display: block;
+}
+/* The plate arrives in black and white, as it hangs on the page, and
+   develops into colour once it is down. --grey is registered so the
+   filter can be driven by a transition on one number. */
+@property --grey {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+.spec-plate .frame img {
+  aspect-ratio: 16 / 9;
+  filter: grayscale(var(--grey)) contrast(calc(1 + var(--grey) * 0.08))
+    brightness(calc(1 - var(--grey) * 0.1));
+}
+.spec-plate figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
+  margin-top: 12px;
+  color: var(--ash);
+}
+
+/* Order of arrival, reading order: band, table, plate, copy, features. */
+.spec-row:nth-child(1),
+.spec-figure {
+  --i: calc(var(--hold) + 0.67);
+}
+.spec-row:nth-child(2) {
+  --i: calc(var(--hold) + 1.33);
+}
+.spec-row:nth-child(3) {
+  --i: calc(var(--hold) + 2);
+}
+.spec-row:nth-child(4) {
+  --i: calc(var(--hold) + 2.67);
+}
+.spec-row:nth-child(5),
+.spec-features li:nth-child(1) {
+  --i: calc(var(--hold) + 3.33);
+}
+.spec-about,
+.spec-features li:nth-child(2) {
+  --i: calc(var(--hold) + 4);
+}
+.spec-features li:nth-child(n + 3),
+.spec-ask {
+  --i: calc(var(--hold) + 4.67);
+}
+
+/* No plate and no figure yet: the copy takes the plate's place at the top
+   of the right column, and the sheet closes up. */
+.spec:has(.spec-figure:empty) {
+  /* Any slack falls below the features, not between copy and list. */
+  grid-template-rows: auto 1fr;
+}
+.spec:has(.spec-figure:empty) .spec-data,
+.spec:has(.spec-figure:empty) .spec-show {
+  display: contents;
+}
+.spec:has(.spec-figure:empty) .spec-figure {
+  display: none;
+}
+.spec:has(.spec-figure:empty) .spec-table {
+  grid-column: 1 / span 5;
+  grid-row: 1 / span 2;
+  padding-bottom: calc(48px + var(--gap));
+}
+.spec:has(.spec-figure:empty) .spec-about {
+  grid-column: 6 / -1;
+  grid-row: 1;
+}
+.spec:has(.spec-figure:empty) .spec-features {
+  grid-column: 6 / -1;
+  grid-row: 2;
+}
+.spec:has(.spec-figure:empty) .spec-ask {
+  grid-row: 1 / span 2;
+}
+
+/* ── Contact: the form ───────────────────────────────────────── */
+
+.sheet-form {
+  padding: clamp(22px, 3.4vw, 34px) var(--pad) var(--pad);
+  font-size: var(--text-body);
+}
+.contact-modal .form-intro {
+  --i: calc(var(--hold) + 0.67);
+  max-width: 52ch;
+  color: var(--copy);
+}
+.contact-modal form {
+  margin-top: var(--gap);
+}
+.contact-modal fieldset {
+  --i: calc(var(--hold) + 1.33);
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+.contact-modal label {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 560;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+/* What the visitor writes is set at the standfirst size, at its floor: a
+   sheet does not grow with the window. */
+.contact-modal input,
+.contact-modal textarea {
+  width: 100%;
+  padding: 8px 0 10px;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  background: transparent;
+  color: var(--bone);
+  font: inherit;
+  font-size: 21px;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-transform: none;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.contact-modal textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+.contact-modal input::placeholder,
+.contact-modal textarea::placeholder {
+  /* A hint, but one that can be read: ash, the palette's own grey (some
+     browsers thin it further, hence the opacity). What is typed is bone
+     and heavier, so the two are not confused. */
+  color: var(--ash);
+  opacity: 1;
+}
+/* Focus inks the rule in and doubles its weight. */
+.contact-modal input:focus,
+.contact-modal textarea:focus {
+  outline: none;
+  border-color: var(--bone);
+  box-shadow: 0 1px 0 var(--bone);
+}
+/* A browser that fills the name and the email in tints the field to say so:
+   blue-grey in Chromium, yellow in others, and the only colour on the site.
+   Its fill cannot be overruled, only covered and held off: a flat inset
+   shadow in the sheet's own black (no blur; it is a fill, not a shadow) and
+   a background transition that never arrives. The ink stays bone. The
+   shadow is not eased here, or the tint would show while it came up. */
+.contact-modal :is(input, textarea):is(:autofill, :-webkit-autofill) {
+  -webkit-text-fill-color: var(--bone);
+  caret-color: var(--bone);
+  box-shadow: inset 0 0 0 1000px var(--carbon);
+  /* Firefox tints with a filter instead. */
+  filter: none;
+  transition:
+    background-color 600000s 0s,
+    border-color 0.15s;
+}
+.contact-modal :is(input, textarea):is(:autofill, :-webkit-autofill):focus {
+  box-shadow:
+    inset 0 0 0 1000px var(--carbon),
+    0 1px 0 var(--bone);
+}
+.contact-modal fieldset:disabled {
+  opacity: 0.6;
+}
+/* An error is a ruled box and a square mark. No colour. */
+.form-error {
+  margin-top: 20px;
+  padding: 12px 14px;
+  border: 1px solid var(--bone);
+}
+.form-error::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 10px;
+  background: currentColor;
+  vertical-align: 0.08em;
+}
+.form-error a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.form-footer {
+  --i: calc(var(--hold) + 2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: var(--gap);
+  color: var(--ash);
+}
+.form-email {
+  --i: calc(var(--hold) + 2.67);
+  margin-top: var(--gap);
+  padding-top: 16px;
+  color: var(--ash);
+}
+.form-email span {
+  display: block;
+}
+.form-email a {
+  color: var(--bone);
+  border-bottom: 1px solid var(--rule);
+  transition: border-color 0.15s;
+}
+.form-email a:hover {
+  border-color: var(--bone);
+}
+.contact-success {
+  display: grid;
+  gap: 22px;
+  justify-items: start;
+}
+.contact-success p {
+  max-width: 44ch;
+  color: var(--copy);
+}
+
+/* ── Own entrance and exit ───────────────────────────────────── */
+
+/* In: the dim comes up, the crop marks are drawn, the sheet is laid down
+   from its base. Out, in 180ms: the same, backwards. A sheet that flew
+   in (.is-flown) skips the entrance; the view transition was it.
+
+   All of it sits behind the motion query rather than leaning on
+   reduced-motion.css, whose reset does not reach ::backdrop. With motion
+   reduced a sheet is simply there, then gone (Modal.tsx skips the exit). */
+@media (prefers-reduced-motion: no-preference) {
+  .modal[open] {
+    animation: ticks-in 0.5s var(--ease) 0.1s both;
+  }
+  .modal[open]:not(.is-flown) .sheet {
+    animation: sheet-in 0.5s var(--ease) both;
+  }
+  .modal[open]:not(.is-flown)::backdrop {
+    animation: dim-in 0.3s linear both;
+  }
+  .modal[open].is-leaving {
+    animation: ticks-out 0.18s var(--ease-cut) both;
+  }
+  .modal[open].is-leaving .sheet {
+    animation: sheet-out 0.18s var(--ease-cut) both;
+  }
+  .modal[open].is-leaving::backdrop {
+    animation: dim-out 0.18s linear both;
+  }
+}
+@keyframes sheet-in {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes sheet-out {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(100% 0 0 0);
+  }
+}
+@keyframes ticks-in {
+  from {
+    --tick: 0px;
+  }
+}
+@keyframes ticks-out {
+  to {
+    --tick: 0px;
+  }
+}
+@keyframes dim-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dim-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-reveal] .spec-plate img {
+    transition: --grey 1.2s var(--ease) calc(var(--i, 0) * 60ms + 0.7s);
+  }
+  html.js [data-reveal]:not(.in) .spec-plate img {
+    --grey: 1;
+  }
+  /* A button on a sheet is laid down from its base like a plate (.wipe),
+     with room left around it afterwards for its focus ring. */
+  html.js .sheet-page .button {
+    transition:
+      background-size 0.4s var(--ease),
+      color 0.25s var(--ease),
+      clip-path 0.7s var(--ease) calc(var(--i, 0) * 60ms + 200ms);
+  }
+  html.js .sheet-page:not(.in) .button {
+    clip-path: inset(100% -8px 0 -8px);
+  }
+  html.js .sheet-page.in .button {
+    clip-path: inset(-8px);
+  }
+}
+
+/* ── The morph ───────────────────────────────────────────────────
+   While <html> carries data-morph, the project sheet is the shared
+   element of a view transition; the card, plate or row at the other end
+   is tagged in lib/projectDialog.ts.
+
+   Only the rectangle travels. Both snapshots are shown at their own size,
+   pinned top centre, and the group's box opens over them like a mask, so
+   no type is ever scaled or stretched in flight. The top of the sheet is
+   bone, as the card is, so the card simply widens into the band while the
+   black sheet unrolls below it. Contents then arrive as on any open. */
+html[data-morph] .project-modal .sheet {
+  view-transition-name: project-sheet;
+}
+/* Folding back, the sheet is photographed blank: two fields of colour go
+   into the card, not a table cut off mid-word. */
+html[data-morph='close'] .project-modal .sheet-bar,
+html[data-morph='close'] .project-modal .sheet-band > *,
+html[data-morph='close'] .project-modal .spec {
+  visibility: hidden;
+}
+
+::view-transition-group(project-sheet) {
+  overflow: clip;
+  animation-duration: 0.5s;
+  animation-timing-function: var(--ease);
+}
+::view-transition-old(project-sheet),
+::view-transition-new(project-sheet) {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: none;
+  object-position: top center;
+}
+/* The hand-over. The sheet is solid for the whole flight, so nothing
+   behind it ever shows through; the card lies on top of it and fades,
+   early and quickly when opening, late when closing. Bone fades over
+   bone: the band never changes colour. */
+html[data-morph='open']::view-transition-new(project-sheet),
+html[data-morph='close']::view-transition-old(project-sheet) {
+  animation: none;
+}
+/* Named in full: the browser's default pair of animations also blends
+   the two snapshots additively, which would burn bone over bone white. */
+html[data-morph='open']::view-transition-old(project-sheet) {
+  z-index: 1;
+  animation: dim-out 0.18s linear both;
+}
+html[data-morph='close']::view-transition-new(project-sheet) {
+  z-index: 1;
+  animation: dim-in 0.18s linear 0.2s both;
+}
+html[data-morph='close']::view-transition-group(project-sheet) {
+  animation-duration: 0.4s;
+}
+/* The page behind only gains or loses its dim (::backdrop is part of the
+   root snapshot). */
+html[data-morph]::view-transition-old(root),
+html[data-morph]::view-transition-new(root) {
+  animation-duration: 0.3s;
+  animation-timing-function: linear;
+}
+
+/* ── Short ───────────────────────────────────────────────────────
+   A laptop window is often under 800px tall. The sheet tightens its
+   leading there so a whole project still fits without scrolling. */
+@media (min-width: 761px) and (max-height: 800px) {
+  .modal {
+    --gap: 22px;
+  }
+  .sheet-band {
+    padding-bottom: 18px;
+  }
+  .sheet-band h2 {
+    margin-top: 10px;
+    font-size: 68px;
+  }
+  .spec,
+  .sheet-form {
+    padding-top: 20px;
+    padding-bottom: 28px;
+  }
+}
+
+/* ── Narrow ──────────────────────────────────────────────────── */
+
+@media (max-width: 760px) {
+  /* Nearly the whole screen; the marks tuck in close. */
+  .modal,
+  .project-modal {
+    --trim: 7px;
+    --tick: 10px;
+    width: calc(100% - 10px);
+    max-height: calc(100vh - 10px);
+    max-height: calc(100svh - 10px);
+  }
+  /* One column, in reading order: table, plate, copy, features, action. */
+  .spec {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+  .spec-data,
+  .spec-show {
+    display: contents;
+  }
+  .spec-table {
+    order: 1;
+  }
+  /* Its own rule: a browser that cannot read :has() must not lose the
+     ones above with it. */
+  .spec:has(.spec-figure:empty) .spec-table {
+    padding-bottom: 0;
+  }
+  .spec-figure {
+    order: 2;
+  }
+  .spec-figure:empty {
+    display: none;
+  }
+  .spec-about {
+    order: 3;
+  }
+  .spec-features {
+    order: 4;
+  }
+  .spec-ask {
+    order: 5;
+    align-self: stretch;
+  }
+  /* Links are thumb-sized here. */
+  .spec-links {
+    margin-block: -14px;
+  }
+  .spec-links .bracket {
+    min-height: 44px;
+  }
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+  .form-footer .button {
+    width: 100%;
+  }
+}
+
+/* The address under the form is the way through when a send fails, so under
+   a thumb it is a full 44px tall. Its hairline becomes an underline, which
+   stays with the word when the box grows, and the row gives back the height
+   the line gains, so the foot of the sheet keeps its measure. */
+@media (max-width: 760px), (pointer: coarse) {
+  .form-email {
+    padding-top: 6px;
+    margin-bottom: -10px;
+  }
+  .form-email a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    border-bottom: 0;
+    text-decoration: underline 1px var(--rule);
+    text-underline-offset: 5px;
+    transition: text-decoration-color 0.15s;
+  }
+  .form-email a:hover {
+    text-decoration-color: var(--bone);
+  }
+}

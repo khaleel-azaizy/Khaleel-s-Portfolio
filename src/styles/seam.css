@@ -1,0 +1,118 @@
+/* ─────────────────────────────────────────────────────────────
+   The seam
+   The paper hero does not scroll away. It pins, and the black page is
+   pulled up over it like a second sheet laid on the first, on three bands
+   of tape. This is the loader run backwards: there the black left upward
+   to show the paper, here it comes back from the ground line.
+
+   The moving parts live in Tapes.tsx (the fan, the hero's small step back,
+   hiding the hero once it is buried). This file is the still geometry: what
+   pins, what stacks on what, and where the black sheet is cut.
+   ───────────────────────────────────────────────────────────── */
+
+/* Everything after the hero rides over it, so each of those sheets has to
+   be opaque black and above. The tapes block is the exception: its upper
+   part is open air, and the pinned hero is the paper seen through it.
+   Written with :where() so these are defaults: a section's own sheet may
+   still say otherwise. */
+:where(main) > :where(:not(.hero)) {
+  position: relative;
+  z-index: 1;
+}
+:where(main) > :where(:not(.hero, .tapes)) {
+  background: var(--void);
+}
+/* Nothing in <main> is wider than the page, and this holds it to that. On
+   a phone one stray box past the right edge does more than add a sideways
+   scroll: the browser zooms the whole page out to fit it, and then the
+   hero no longer fills the first screen, the tapes show under it before
+   anyone has scrolled, and the menu button is carried off the side. clip
+   rather than hidden, because clip makes no scroll container: the hero
+   and the vortex stage still pin to the window. On screens only; paper
+   is laid out by styles/print.css. */
+@media screen {
+  :where(main) {
+    overflow-x: clip;
+  }
+}
+/* The block's height is a fraction of a pixel at most widths, so its foot
+   and the top of the next sheet are each feathered across the same row,
+   and at about one width in three a grey hairline of the paper beneath
+   showed through the join (1280 and 1600 wide among them, and nearly
+   everywhere on a display scaled to 125%). The next sheet is lapped a
+   pixel over the foot, black on black, so no row is left half covered. */
+.tapes {
+  z-index: 1;
+  margin-bottom: -1px;
+}
+
+/* The black sheet. Its leading edge is cut on a slant through the seat of
+   the tapes (styles/tapes.css) and left hard: no shadow, no feather. It
+   takes the pointer, so a button buried under black cannot be clicked. */
+.tapes::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--void);
+  clip-path: polygon(
+    0 calc(var(--seat) + var(--slant)),
+    100% calc(var(--seat) - var(--slant)),
+    100% 100%,
+    0 100%
+  );
+  pointer-events: auto;
+}
+
+/* Written each frame of the pull on .hero-inner, its only reader (Tapes.tsx).
+   Not inherited, so the hero's contents are not restyled with it. */
+@property --recede {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The pin. A window shorter than the hero lets it scroll until its foot
+     meets the foot of the window, and holds it there: --hero-h is the
+     hero's measured height (Tapes.tsx). The hero stays stuck for the whole
+     length of <main>, buried under everything that follows. */
+  .hero {
+    position: sticky;
+    top: min(0px, calc(100svh - var(--hero-h, 100svh)));
+    /* A stuck sheet reports the top of the window as its own top, so a
+       jump to #home would go nowhere. With a margin longer than any page,
+       the browser's own arithmetic lands on zero. */
+    scroll-margin-top: 1000000px;
+    /* A phone's window grows when its address bar retracts, and the hero
+       was measured against the smaller one. Paper carries on below its
+       foot so the gap never shows the black behind the page. */
+    box-shadow: 0 25vh 0 var(--paper);
+  }
+  /* Once the black has passed, the hero is taken out of painting and out
+     of the tab order; scrolling back brings it in a screen early. */
+  .hero[data-covered] {
+    visibility: hidden;
+  }
+  /* The paper gives a little as the black comes over it: three percent,
+     on the one wrapper, scaled about its middle. */
+  .hero-inner {
+    transform: scale(calc(1 - 0.03 * var(--recede, 0)));
+  }
+  /* Only while the seam is in play does the hero get its own layer. */
+  html.seam-live .hero-inner {
+    will-change: transform;
+  }
+  html.seam-live .tape {
+    will-change: transform;
+  }
+}
+
+/* Still: the hero scrolls away like any other section, so the tapes block
+   needs paper of its own above the edge, and the bands stand open. */
+@media (prefers-reduced-motion: reduce) {
+  .tapes {
+    /* Overlap the hero by a pixel so no hairline shows at the join. */
+    margin-top: -1px;
+    background: var(--paper);
+  }
+}

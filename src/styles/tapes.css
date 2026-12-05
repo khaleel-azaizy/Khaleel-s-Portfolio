@@ -1,0 +1,184 @@
+/* ─────────────────────────────────────────────────────────────
+   Tapes
+   Three bands of printed tape. They hold the black page to the paper one:
+   styles/seam.css pins the hero and draws the black sheet's edge, and
+   Tapes.tsx opens the bands like a fan as that edge climbs.
+
+   All of the geometry hangs off two lengths. --tape is one band's
+   thickness; --seat is the line the fan is centred on, which is also where
+   the sheet's edge crosses the middle of the page. The block is exactly as
+   tall as the fan needs at this width, so nothing is ever cropped flat and
+   nothing shows above it before the scroll begins.
+   ───────────────────────────────────────────────────────────── */
+
+/* 0 while the bands lie stacked as one, 1 when they are pulled out to their
+   crossings. Written per band by Tapes.tsx; it does not inherit, so a frame
+   of scrolling restyles three elements and none of the lettering. The
+   initial value is the open fan: that is what a visitor without the scroll
+   choreography gets. */
+@property --fan {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+/* Registered as lengths so the script can read them back in pixels. */
+@property --seat {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --slant {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+.tapes {
+  --tape: 44px;
+  /* How far a line through the middle of the page has climbed by the time
+     it reaches the page's side: 50vw × tan(angle). */
+  --climb-7: 6.14vw;
+  --climb-5: 4.37vw;
+  --climb-2: 2.18vw;
+  /* The sheet's edge lies at four degrees. */
+  --slant: 3.5vw;
+  /* Room above the seat for whichever reaches highest: the first band at
+     its full seven degrees, or the closed stack lying along the edge. */
+  --seat: calc(
+    8px +
+      max(
+        var(--climb-7) + var(--tape) * 1.1,
+        var(--slant) + var(--tape) * 1.5
+      )
+  );
+  /* Room below it, by the same reckoning for each band, open and closed. */
+  --foot: calc(
+    4px +
+      max(
+        var(--slant) + var(--tape) * 1.5,
+        var(--climb-2) + var(--tape) * 1.85,
+        var(--climb-5) + var(--tape) * 0.7,
+        var(--climb-7) - var(--tape) * 0.1
+      )
+  );
+  position: relative;
+  /* A header's height of plain black under the lowest band: by the time the
+     header needs an opaque bar behind it (styles/header.css), the tape has
+     already left the bar and the change cannot be seen. */
+  height: calc(var(--seat) + var(--foot) + var(--header-h));
+  overflow: hidden;
+  overflow: clip;
+  /* The paper above the edge is the hero itself; its buttons stay usable
+     until the black is actually over them. */
+  pointer-events: none;
+  user-select: none;
+}
+
+.tape {
+  position: absolute;
+  z-index: 1;
+  left: -15%;
+  width: 130%;
+  top: calc(var(--seat) - var(--tape) / 2);
+  height: var(--tape);
+  overflow: hidden;
+  background: var(--bone);
+  color: var(--void);
+  border-block: 1px solid var(--void);
+  /* --stack and --spread are distances from the seat in band thicknesses,
+     --lie and --angle the tilt, closed and open. The fallback is for a
+     browser that does not register properties: it gets the open fan too. */
+  transform: translate3d(
+      0,
+      calc(
+        (var(--stack) + (var(--spread) - var(--stack)) * var(--fan, 1)) *
+          var(--tape)
+      ),
+      0
+    )
+    rotate(calc(var(--lie) + (var(--angle) - var(--lie)) * var(--fan, 1)));
+  /* Closed, the three lie along the sheet's edge as one band. */
+  --lie: -4deg;
+  --stack: 0;
+  --spread: 0.2;
+  --angle: 5deg;
+}
+.tape:nth-child(1) {
+  --stack: -1;
+  --spread: -0.6;
+  --angle: -7deg;
+}
+.tape:nth-child(2) {
+  background: #cfcdc8;
+}
+.tape:nth-child(3) {
+  --stack: 1;
+  --spread: 1.35;
+  --angle: -2.5deg;
+  background: #b7b5b0;
+}
+
+/* The lettering runs on a CSS animation and nothing else ever touches it:
+   Tapes.tsx only changes how fast the clock of that animation runs, so the
+   type is rasterised once and stays sharp at any speed. */
+.tape-track {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  animation: tape 60s linear infinite;
+}
+.tape:nth-child(2) .tape-track {
+  animation-direction: reverse;
+  animation-duration: 75s;
+}
+.tape:nth-child(3) .tape-track {
+  animation-duration: 90s;
+}
+.tape-item {
+  display: flex;
+  align-items: center;
+  padding-inline: 26px;
+  border-right: 1px solid rgb(0 0 0 / 0.28);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+@keyframes tape {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* A mouse can take hold of a band and throw it along its own slant. Touch
+   is left alone: a finger on the tape is a finger scrolling the page. */
+@media (hover: hover) and (pointer: fine) {
+  html.js .tape {
+    pointer-events: auto;
+    touch-action: pan-y;
+    cursor: grab;
+  }
+  html.js .tape.is-held {
+    cursor: grabbing;
+  }
+}
+
+@media (max-width: 760px) {
+  .tapes {
+    --tape: 40px;
+  }
+  .tape-item {
+    padding-inline: 18px;
+    font-size: 12px;
+  }
+}
+
+/* Still: the open fan, nothing running, nothing to grab. */
+@media (prefers-reduced-motion: reduce) {
+  html.js .tape {
+    pointer-events: none;
+    cursor: auto;
+  }
+}

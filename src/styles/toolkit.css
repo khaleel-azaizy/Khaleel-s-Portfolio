@@ -1,0 +1,483 @@
+/* ─────────────────────────────────────────────────────────────
+   Toolkit
+   Set as the index at the back of a book. Each tool is an entry; a
+   leader of small squares runs out to the numbers of the projects
+   that use it, and each number opens that project (Skills.tsx).
+   The heading and its legend hold the left third of the sheet; the
+   index takes the other eight columns of the grid, four to each half,
+   so its second half starts on the ninth column as About's and
+   Contact's second columns do.
+   ───────────────────────────────────────────────────────────── */
+.toolkit-section {
+  --toolkit-title: clamp(44px, 6.4vw, 112px);
+  /* Between the two halves where the index lies across the whole sheet
+     (1100px and under): wide enough that the last number of a line is
+     never read with the name beside it. */
+  --index-gutter: calc(var(--col-gap) * 3);
+  /* One entry: the size of its name, the height of its line and the
+     width of one reference cell. The rest is derived from the cell. A
+     cell is four steps of the leader, so the squares of every line fall
+     on one lattice however many numbers follow them; and an inverted
+     line overhangs the measure by the margin a pair of figures leaves
+     inside its cell, so the type inside it stays on the grid. The name
+     stops growing where the heading does, so the two keep one
+     proportion on the widest screens. */
+  --tool-size: clamp(24px, 2.3vw, 40px);
+  --tool-lead: calc(var(--tool-size) * 1.42);
+  --tool-line: var(--tool-lead);
+  --ref-cell: 36px;
+  --leader-step: calc(var(--ref-cell) / 4);
+  --tool-over: calc((var(--ref-cell) - 18px) / 2);
+  --chip-inset: 5px;
+  /* A group's head: its hairline, its label and the space down to the
+     first entry. The heading block is set against the same depth. */
+  --group-head: 42px;
+  row-gap: 48px;
+}
+/* Whole pixels, so inverted lines stack without a seam between them. */
+@supports (height: round(up, 1.5px, 1px)) {
+  .toolkit-section {
+    --tool-lead: round(up, calc(var(--tool-size) * 1.42), 1px);
+  }
+}
+/* Under a finger every number is a full 44px target, on a phone or not. */
+@media (pointer: coarse), (max-width: 760px) {
+  .toolkit-section {
+    --tool-line: max(44px, var(--tool-lead));
+    --ref-cell: 44px;
+  }
+}
+
+/* ── Head ─────────────────────────────────────────────────────
+   Title, count, and the legend: the note an index opens with, saying
+   what its numbers are. The three are one block, set on the index's
+   own lines. The title has the depth of a group's head and its first
+   entry, and the legend begins on the second entry's baseline, so the
+   left column reads across into the lists. Nothing is parked at the
+   foot of the column: the legend is beside the first numbers a reader
+   meets. */
+.toolkit-head {
+  grid-column: 1 / span 4;
+  align-self: start;
+  display: grid;
+  grid-template-rows:
+    minmax(calc(var(--group-head) + var(--tool-line)), auto)
+    auto;
+}
+.toolkit-head h2 {
+  /* Lifted so the capitals top out on the index's first hairline. */
+  margin-top: -0.1em;
+  font-size: var(--toolkit-title);
+}
+/* Headroom inside the mask for the raised count. */
+.toolkit-head h2 .line {
+  padding-top: 0.14em;
+  margin-top: -0.14em;
+}
+/* The count, set as on Selected work. */
+.toolkit-head h2 sup {
+  margin-left: 0.15em;
+  font-size: 0.24em;
+  font-stretch: 100%;
+  font-weight: 500;
+  letter-spacing: 0;
+  vertical-align: 2.6em;
+}
+.toolkit-legend {
+  display: flex;
+  align-items: baseline;
+  /* Its first line shares a baseline with the second entry of the
+     index: half a line and the name's own drop below the line's middle,
+     less the 13px a label's baseline stands under its line's top. */
+  padding-top: calc(var(--tool-line) / 2 + var(--tool-size) * 0.334 - 13px);
+  line-height: 18px;
+}
+/* One sentence to a line, and no last word left on its own. */
+.toolkit-legend .print {
+  text-wrap: balance;
+}
+.toolkit-legend .print span {
+  display: block;
+}
+/* Where the head stands beside the index, it stays beside it: the
+   block holds under the header while the entries pass, so the legend
+   is in view wherever the numbers are being read. A sticky element in
+   the ordinary flow, as the plate in About is; the page scrolls as it
+   always does. */
+@media (min-width: 1101px) and (min-height: 520px) {
+  .toolkit-head {
+    position: sticky;
+    top: calc(var(--header-h) + 40px);
+  }
+}
+
+.toolkit-index {
+  grid-column: 5 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* The page's own gap: the halves are columns five to eight and nine
+     to twelve exactly, and the numbers end on a column's edge. */
+  column-gap: var(--col-gap);
+  align-items: start;
+}
+.tool-group + .tool-group {
+  margin-top: var(--tool-line);
+}
+.tool-group-head {
+  height: var(--group-head);
+  padding-top: 12px;
+  line-height: 16px;
+}
+.tool-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ── One entry ────────────────────────────────────────────────
+   Name, leader and numbers each carry the entry's size and line
+   height, so they sit on one baseline by construction and every
+   cell is exactly as tall as the line it belongs to.
+
+   --held is the line's one switch: 0 at rest, 1 under the pointer
+   or holding focus. The flood, the width of the name and its weight
+   all hang off it. */
+.tool-line {
+  --tool-weight: 460;
+  position: relative;
+  /* The line is its own sheet: what is set on it is knocked out of
+     whatever ground it has, and of nothing beneath the line. */
+  isolation: isolate;
+  display: flex;
+  height: var(--tool-line);
+  margin-inline: calc(var(--tool-over) * -1);
+  padding-left: var(--tool-over);
+  font-size: var(--tool-size);
+  line-height: var(--tool-line);
+  /* Held, the line floods with bone from its base upward, as a button
+     does; let go, the ink falls back to the ground line. */
+  background: linear-gradient(var(--bone), var(--bone)) no-repeat left bottom /
+    100% calc(var(--held, 0) * 100%);
+  transition:
+    background-size var(--flood, 0.32s) var(--ease),
+    opacity 0.15s;
+}
+/* Everything on the line is set in bone and printed in difference, so
+   it reads bone on the black page and black on the flood, cut along
+   the flood's edge while it rises. Ash comes out as a dark grey there,
+   which keeps the leader and 00 a step behind on either ground. */
+.tool-line > * {
+  mix-blend-mode: difference;
+}
+.tool-name {
+  flex: none;
+  line-height: inherit;
+  white-space: nowrap;
+  font-stretch: calc(78% + var(--held, 0) * 12%);
+  font-weight: calc(var(--tool-weight) + var(--held, 0) * 180);
+}
+/* "Also" steps back on the weight axis, not in size. */
+.tool-group.is-light .tool-line {
+  --tool-weight: 300;
+}
+
+/* Small squares standing on the baseline, counted from the numbers
+   leftward and cut to whole steps, so no square is ever sliced by the
+   name beside it. */
+.tool-leader {
+  /* It takes what the name and the numbers leave, down to nothing: on
+     the narrowest phones a long name with four numbers leaves room for
+     a square or two, and the numbers must still end on the margin. */
+  flex: 1 1 0;
+  min-width: 0;
+  margin-left: 10px;
+  color: var(--ash);
+  text-align: right;
+}
+.tool-leader::before {
+  content: '';
+  display: inline-block;
+  width: 100%;
+  height: 2px;
+  background: repeating-linear-gradient(
+    to left,
+    currentColor 0 2px,
+    transparent 2px var(--leader-step)
+  );
+  clip-path: inset(0 0 0 0);
+}
+@supports (width: round(down, 100%, 9px)) {
+  .tool-leader::before {
+    width: round(down, 100%, var(--leader-step));
+  }
+}
+
+.tool-refs {
+  flex: none;
+  display: flex;
+}
+.tool-ref {
+  position: relative;
+  flex: none;
+  width: var(--ref-cell);
+  text-align: center;
+  transition: opacity 0.15s;
+}
+.tool-num {
+  font-size: var(--text-body);
+  line-height: 1;
+  font-stretch: 100%;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+/* 00 is this site: a reference, but nothing to open. */
+.tool-ref.is-site {
+  color: var(--ash);
+  cursor: default;
+}
+
+/* ── Held ─────────────────────────────────────────────────────
+   Under the pointer, or holding keyboard focus: the line inverts as
+   an index row does and its name opens a little on the width axis,
+   pushing the leader back a square at a time. */
+@media (hover: hover) {
+  .tool-line:hover {
+    --held: 1;
+    --flood: 0.2s;
+  }
+}
+.tool-line:has(:focus-visible) {
+  --held: 1;
+  --flood: 0.2s;
+}
+@supports not selector(:has(*)) {
+  .tool-line:focus-within {
+    --held: 1;
+    --flood: 0.2s;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tool-name {
+    transition:
+      font-stretch 0.25s var(--ease),
+      font-weight 0.25s var(--ease);
+  }
+}
+/* Without motion the line only inverts; the name keeps its width. */
+@media (prefers-reduced-motion: reduce) {
+  .tool-name {
+    font-stretch: 78%;
+  }
+}
+
+/* A number in hand is struck as a chip: bone on the black page under
+   a finger, and (through the difference) black inside an inverted
+   line. The chip keeps a margin of the line's own ground around it,
+   so the last number of a line never reads as a bite out of its end.
+   This is also the focus mark, in place of the outline. */
+button.tool-ref:focus-visible,
+button.tool-ref:active {
+  outline: none;
+  background: var(--bone);
+  box-shadow: inset 0 0 0 var(--chip-inset) var(--void);
+  color: var(--void);
+}
+@media (hover: hover) {
+  button.tool-ref:hover {
+    background: var(--bone);
+    box-shadow: inset 0 0 0 var(--chip-inset) var(--void);
+    color: var(--void);
+  }
+}
+
+/* The number in hand is named on a tab the line raises at its end:
+   cut from the same bone, flush with the flood, its title ending on the
+   margin where the numbers do. One tab to a line, so it stays up while
+   the hand moves along the numbers and only the title changes; set on
+   each number it would lie across the name of the line above. Skills.tsx
+   writes the title and .is-up, and widens the tab to a whole number of
+   reference cells so its left edge falls on the leaders' lattice; the
+   title is set from the right, so the width it gains opens before the
+   first letter. Like the trace, the tab waits for the real hover or
+   focus, and it drops at once when the number is let go. */
+.tool-line > .tool-tab {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  /* Less the tracking that trails the last letter. */
+  padding: 6px calc(var(--tool-over) - 0.07em) 4px 10px;
+  text-align: right;
+  /* A whole number of pixels tall, so its top edge is as hard as the
+     line's. */
+  line-height: 16px;
+  background: var(--bone);
+  color: var(--void);
+  white-space: nowrap;
+  pointer-events: none;
+  mix-blend-mode: normal;
+  clip-path: inset(100% 0 0 0);
+}
+.tool-line:has(.tool-ref:focus-visible) > .tool-tab.is-up {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 0.2s var(--ease);
+}
+@media (hover: hover) {
+  .tool-line:has(.tool-ref:hover) > .tool-tab.is-up {
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 0.2s var(--ease);
+  }
+}
+@supports not selector(:has(*)) {
+  .tool-line > .tool-tab.is-up {
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 0.2s var(--ease);
+  }
+}
+
+/* With forced colours the system owns ink and ground: no flood and no
+   knockout, an outline instead. */
+@media (forced-colors: active) {
+  .tool-line {
+    background: none;
+  }
+  .tool-line > * {
+    mix-blend-mode: normal;
+  }
+  .tool-line:hover,
+  .tool-line:focus-within {
+    outline: 1px solid;
+  }
+  button.tool-ref:focus-visible {
+    outline: 2px solid;
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+  .tool-line > .tool-tab {
+    outline: 1px solid;
+  }
+}
+
+/* ── Trace ────────────────────────────────────────────────────
+   With a fine pointer, the entries that share a project with the one
+   in hand stay lit and the rest step back, so the list shows what is
+   reached for together; on a single number, only that project's tools
+   stay. Skills.tsx marks the entry in hand (.is-on), the related lines
+   (.is-rel) and the numbers they have in common (.is-shared). The
+   dimming itself waits for the real hover or focus, through :has(), so
+   it can never outlive the pointer; browsers without :has() take the
+   class alone. Touch never traces. */
+.tool-line:not(.is-rel),
+.tool-line.is-rel .tool-ref:not(.is-shared) {
+  opacity: var(--trace-dim, 1);
+}
+.tool-ref.is-site.is-shared {
+  color: var(--trace-lit, var(--ash));
+}
+@media (hover: hover) and (pointer: fine) {
+  .toolkit-index:has(.is-on:hover, .is-on :focus-visible) {
+    --trace-dim: 0.28;
+    --trace-lit: var(--bone);
+  }
+  @supports not selector(:has(*)) {
+    .toolkit-index.is-tracing {
+      --trace-dim: 0.28;
+      --trace-lit: var(--bone);
+    }
+  }
+}
+
+/* ── Arrival ──────────────────────────────────────────────────
+   The names are simply there, as set type is. Line after line, an
+   entry's numbers tick on as the square marks do, and in the same
+   instant its leader starts out from the name toward them, drawn the
+   way the section rules are. The two share one delay on purpose: at no
+   moment, before, during or after, does a leader stand without the
+   numbers it leads to, or a number without its leader on the way.
+   Every group is its own arrival, so these rules name the group: the
+   section coming into view above it must not set them off early. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .tool-group[data-reveal] .tool-leader::before {
+    transition: clip-path 0.7s var(--ease) calc(var(--i, 0) * 60ms + 120ms);
+  }
+  html.js .tool-group[data-reveal]:not(.in) .tool-leader::before {
+    clip-path: inset(0 100% 0 0);
+  }
+  html.js .tool-group[data-reveal] .tool-refs {
+    transition: opacity 0.01s linear calc(var(--i, 0) * 60ms + 120ms);
+  }
+  html.js .tool-group[data-reveal]:not(.in) .tool-refs {
+    opacity: 0;
+  }
+  /* Reached by keyboard before its turn, a number does not wait. */
+  html.js .tool-group[data-reveal]:focus-within .tool-refs {
+    transition-delay: 0s;
+  }
+  /* The count is raised to the cap line, so a heading waiting one line
+     down would leave it showing at the mask's foot, alone and cut. The
+     line waits lower by the count's own size (0.24em), which clears it,
+     and word and count come up through the base together. */
+  html.js .toolkit-head[data-reveal]:not(.in) h2 .line > span {
+    transform: translateY(calc(105% + 0.24em));
+  }
+  /* Raised above the capitals, the count would still be first through
+     the base once the word moves. It follows a beat behind instead, from
+     a little lower, and lands as the word does. */
+  html.js .toolkit-head[data-reveal] h2 sup {
+    display: inline-block;
+    transition: transform 1s var(--ease) 90ms;
+  }
+  html.js .toolkit-head[data-reveal]:not(.in) h2 sup {
+    transform: translateY(1em);
+  }
+  /* The legend is printed with its own root, the heading block, and not
+     with the section's, which is seen first. */
+  html.js .toolkit-head[data-reveal]:not(.in) .print {
+    clip-path: inset(-8px -8px 100% -8px);
+  }
+}
+
+/* Narrower, the heading block lies across the top on the index's own
+   two columns: the heading over the first, the legend over the second
+   and standing on the heading's baseline. */
+@media (max-width: 1100px) {
+  .toolkit-head,
+  .toolkit-index {
+    grid-column: 1 / -1;
+  }
+  .toolkit-head {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+    column-gap: var(--index-gutter);
+    align-items: end;
+  }
+  .toolkit-index {
+    column-gap: var(--index-gutter);
+  }
+  .toolkit-legend {
+    padding-top: 0;
+    padding-bottom: calc(var(--toolkit-title) * 0.106 - 5px);
+  }
+}
+
+/* On a phone the index is one column; the cells overhang the measure
+   so the figures still end on the margin. */
+@media (max-width: 760px) {
+  .toolkit-section {
+    row-gap: 40px;
+  }
+  .toolkit-head {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 20px;
+  }
+  .toolkit-legend {
+    padding-bottom: 0;
+  }
+  .toolkit-index {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 44px;
+  }
+  .tool-group + .tool-group {
+    margin-top: 44px;
+  }
+}

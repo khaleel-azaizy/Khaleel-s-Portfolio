@@ -1,0 +1,555 @@
+/* ─────────────────────────────────────────────────────────────
+   Print
+   The page on paper: black ink on a white sheet, read top to bottom. The
+   screen version is black sheets pulled over a paper one, pinned stages
+   and things that arrive; none of that survives a printer, so this sheet
+   takes it apart in a fixed order:
+
+     1. the sheet      the colour tokens swap, so every black sheet is paper
+     2. the furniture  whatever only works on a screen is left out
+     3. arrivals       every reveal is forced to its last frame
+     4. the cover      the hero is unpinned and given the first page
+     5. the index      the helix's cards are set as a ledger
+     6. the sections   small corrections where a layout leaned on the screen
+     7. fitted type    lines sized by script for the window are sized for
+                       the page instead
+     8. breaks         where a page may end
+
+   It prints the site, as the site. It is not a second document and is
+   never called anything else.
+
+   A browser lays a printed page out at the paper's width, so the
+   breakpoints still apply: upright A4 or Letter gets the tablet layouts,
+   a sheet turned on its side the desktop ones. Everything below holds for
+   both.
+   ───────────────────────────────────────────────────────────── */
+@media print {
+  @page {
+    margin: 14mm 14mm 16mm;
+  }
+
+  /* ── 1. The sheet ─────────────────────────────────────────────
+     The whole site takes its colours from six tokens, so paper and ink
+     change places here and nowhere else. The page margin is the gutter.
+     Marks, hairlines, crop marks and the sketch are all drawn as
+     backgrounds; `exact` asks the printer to keep them even when
+     "background graphics" is off. No other background is left to print. */
+  :root {
+    --void: #fff;
+    --carbon: #fff;
+    --paper: #fff;
+    --bone: #000;
+    --ash: #5c5c5c;
+    --rule: #b4b4b4;
+    --b-ink: #000;
+    --b-on: #fff;
+    --gutter: 0px;
+    color-scheme: light;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #000;
+  }
+  main > * {
+    background: none !important;
+  }
+  /* The hero is already ink on paper. Its ink is the token that has just
+     turned white, so it gets its own back. */
+  .hero {
+    --void: #000;
+  }
+  /* Running copy that stands a step back from bone on the black sheets. */
+  .work-intro,
+  .about-section {
+    --copy: #1c1c1c;
+    --about-copy: #1c1c1c;
+    --about-unread: #000;
+  }
+  /* Type knocked out of its ground with a blend has no ground here: black
+     in difference on white paper is white. Everything is plain ink. */
+  *,
+  *::before,
+  *::after {
+    mix-blend-mode: normal !important;
+  }
+
+  /* ── 2. The furniture ─────────────────────────────────────────
+     Navigation, overlays, moving pictures and every control: on paper
+     there is nothing to press. */
+  #loader,
+  .skip-link,
+  .site-header,
+  .header-plate,
+  .mobile-menu,
+  .tapes,
+  .cut,
+  .proof-sheet,
+  .proof-slug,
+  dialog,
+  canvas,
+  button.bracket,
+  .button,
+  .icon-button,
+  .index-tools,
+  .work-hinge .bracket,
+  .marks-rail,
+  .principle-plate,
+  .email-flood,
+  .email-copied,
+  .email-foot,
+  .contact-actions,
+  .footer-actions,
+  .vortex-foot,
+  .vortex-stage::after,
+  .vortex-card-open,
+  a svg,
+  .index-status svg {
+    display: none !important;
+  }
+  /* A link to another part of this page and the time of day mean nothing
+     on paper: those two columns of the contact index go, and the one that
+     is left takes the measure. */
+  .contact-links > div:has(a[href^='#']),
+  .contact-links > div:has(.clock) {
+    display: none !important;
+  }
+  .contact-links > div {
+    grid-column: 1 / -1 !important;
+  }
+
+  /* Bracketed links stay bracketed, without the room a finger needs. One
+     that leaves the site prints where it goes after its name, in the
+     address's own case; a plate's link is already its address. They stay
+     the flex rows they are on screen: the gap sets both brackets the same
+     distance from the word, whatever space the markup leaves after it. */
+  a.bracket {
+    min-height: 0 !important;
+    padding: 0;
+    white-space: nowrap;
+  }
+  a.bracket[href^='http']::after {
+    content: ']\2003' attr(href);
+    text-transform: none;
+  }
+  .plate-row a.bracket::after {
+    content: ']';
+  }
+
+  /* ── 3. Arrivals ──────────────────────────────────────────────
+     Whatever had not yet been scrolled to is printed as if it had: every
+     gesture in styles/reveal.css, and the hero's own, at its last frame.
+     main.tsx also marks every [data-reveal] as arrived before the browser
+     prints, which covers arrivals a section has written for itself; these
+     rules are what holds if that script never ran. Nothing animates on
+     the way to the printer. */
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .line > span,
+  .hero-line > span,
+  .bracket::before,
+  .bracket::after,
+  .ruled::before,
+  hr.rule {
+    transform: none !important;
+  }
+  .ruled::before,
+  hr.rule {
+    background-color: var(--rule) !important;
+  }
+  .marks {
+    opacity: 1 !important;
+    box-shadow: 9px 0 0 currentColor !important;
+  }
+  .frame {
+    --tick: 14px !important;
+  }
+  .wipe,
+  .print,
+  .hero-figure,
+  .hero-note-text,
+  .hero-intro-text,
+  .hero-meta {
+    clip-path: none !important;
+  }
+  /* A fitted line waits fully condensed; on paper it stands at its fit.
+     Outranked by weight of selector, not with !important: lib/motion.ts
+     measures a line by setting trial widths inline, and may do so again
+     under print styles, where an !important here would blind it. */
+  html.js [data-reveal][data-reveal]:not(.in) [data-fit] {
+    font-stretch: calc(var(--fit, 78) * 1%);
+  }
+
+  /* ── 4. The cover ─────────────────────────────────────────────
+     The hero stops being pinned under the page and becomes its first
+     sheet: the headline at the head, the sketch standing on the ground
+     rule at the foot, nothing else on the page. It is capped just under
+     the height of a Letter sheet, the shortest in common use, so it can
+     never run on to a second page. */
+  .hero {
+    position: static !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    visibility: visible !important;
+    box-shadow: none !important;
+    break-after: page;
+  }
+  .hero-inner {
+    /* No header to clear, no buttons under the rule. */
+    --hero-top: 0px;
+    --hero-base: 40px;
+    position: relative;
+    min-height: min(94vh, 245mm) !important;
+    padding-bottom: 0 !important;
+    transform: none !important;
+  }
+  /* A printed sheet has to say whose it is, and the header that does so
+     on screen is not here. The heading already carries the name for
+     screen readers; on paper that line is set as a label under the ground
+     rule, where the buttons were, level with the degree. */
+  .hero-headline > .sr-only:first-child {
+    position: absolute;
+    inset: auto auto 0 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    font-size: var(--text-label);
+    font-stretch: 100%;
+    font-weight: 560;
+    line-height: 1.3;
+    letter-spacing: 0.07em;
+  }
+  /* On screen the drawing is a mask inked from CSS. Printers and PDF
+     readers are unreliable with masks, and the file's one path is black
+     by default, so here it is simply the picture. */
+  .hero-figure {
+    background: url('/hero-figure.svg') center / contain no-repeat !important;
+    -webkit-mask: none !important;
+    mask: none !important;
+  }
+  .hero-footer {
+    background: none !important;
+  }
+
+  /* ── 5. The index ─────────────────────────────────────────────
+     On screen the nine cards are placed on a helix, frame by frame, with
+     inline transforms and opacities (Vortex.tsx). Here they are released
+     from it and set as a ledger: number, title and standing on one line,
+     the description beside its facts under it. The stage, its pin and its
+     several screens of scroll are gone. A filter that was on stays on:
+     what was hidden on screen is not printed. */
+  .vortex {
+    height: auto !important;
+    /* Nothing under the last line: the next section opens a new sheet, and
+       padding that ran past the foot of a full page would print an empty
+       one. */
+    padding-block: 28pt 0;
+  }
+  .vortex-stage {
+    position: static !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .vortex-hud {
+    position: static !important;
+    display: block !important;
+  }
+  .vortex-head {
+    padding: 0 0 14pt !important;
+  }
+  .vortex-head hr.rule {
+    display: none;
+  }
+  .vortex-cards {
+    position: static !important;
+  }
+  .vortex-cards > li[aria-hidden='true'] {
+    display: none;
+  }
+  .vortex-card {
+    position: static !important;
+    display: grid !important;
+    grid-template-columns: 2.6em minmax(0, 1fr) 33%;
+    grid-template-rows: auto auto 1fr;
+    column-gap: 12pt;
+    align-items: baseline;
+    /* Not auto: a button's automatic width is its content's. */
+    width: 100% !important;
+    height: auto !important;
+    padding: 9pt 0 12pt !important;
+    border: 0 !important;
+    border-top: 1px solid var(--rule) !important;
+    background: none !important;
+    color: #000 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+  }
+  .vortex-cards > li:last-child .vortex-card {
+    border-bottom: 1px solid var(--rule) !important;
+  }
+  .vortex-card::before,
+  .vortex-card::after {
+    display: none !important;
+  }
+  /* Number and standing leave their own row and take the first and last
+     columns of the ledger line. */
+  .vortex-card .vortex-card-top {
+    display: contents !important;
+  }
+  .vortex-card-top > span:first-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .vortex-card-top > span:last-child {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+  .vortex-card-top .mark {
+    margin-right: 0.6em;
+  }
+  .vortex-card .vortex-card-title {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    font-size: 17pt;
+  }
+  .vortex-card .vortex-card-text {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    display: block !important;
+    overflow: visible;
+    max-width: 52ch;
+    margin-top: 5pt;
+    color: #1c1c1c !important;
+  }
+  .vortex-card .vortex-card-meta {
+    grid-column: 3;
+    grid-row: 2;
+    margin-top: 7pt;
+    color: #000 !important;
+  }
+  .vortex-card .vortex-card-foot {
+    grid-column: 3;
+    grid-row: 3;
+    display: block !important;
+    margin-top: 3pt;
+  }
+  .vortex-card-tags {
+    display: block !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  /* Tags lose their boxes and run on as one line of text. */
+  .vortex-card .vortex-card-tags span {
+    display: inline;
+    padding: 0;
+    border: 0;
+    line-height: 1.5;
+    color: var(--ash) !important;
+  }
+  .vortex-card-tags span:not(:last-child)::after {
+    content: ', ';
+  }
+
+  /* ── 6. The sections ──────────────────────────────────────────
+     Screen-deep padding becomes a paragraph's worth. */
+  .section,
+  .about-section {
+    padding-block: 28pt !important;
+  }
+  /* A section that is followed by a new sheet ends on its last line, for
+     the same reason the ledger does. */
+  .about-section,
+  .toolkit-section {
+    padding-bottom: 0 !important;
+  }
+  /* The work spread opens a page of its own, closed up so the statement
+     and the first plate share it on the shortest paper. */
+  .work-intro {
+    row-gap: 22pt !important;
+    padding-top: 0 !important;
+  }
+  /* A plate's crop marks hang outside the column, in the gutter. The
+     gutter is the page margin now, and ink does not go there. */
+  .plate-frame {
+    margin: 0 !important;
+  }
+  /* The plates beside each principle are canvases and are gone; the row
+     takes back the columns they stood in. Every principle is read. */
+  .about-link {
+    margin: 4pt 0 0 !important;
+  }
+  .principles {
+    margin-top: 28pt !important;
+  }
+  .principle-list {
+    break-inside: avoid;
+  }
+  .principle {
+    --principle-ink: #000 !important;
+    min-height: 0 !important;
+    padding-bottom: 20pt !important;
+  }
+  /* Nothing under the last one: the section ends on its last line. */
+  .principle:last-child {
+    padding-bottom: 0 !important;
+  }
+  .principle > .rule {
+    grid-column: 1 / -1 !important;
+  }
+  .principle-num {
+    grid-column: 1 !important;
+  }
+  .principle-title {
+    grid-column: 2 / -1 !important;
+  }
+  .principle-text {
+    grid-column: 2 / span 7 !important;
+    color: #1c1c1c !important;
+  }
+  /* A tool's line floods with bone when it is held, and its leader and
+     numbers arrive after it; nothing is held, everything has arrived. */
+  .tool-line {
+    background: none !important;
+    opacity: 1 !important;
+  }
+  /* On screen the leaders are a gradient cut into squares, which PDF
+     writers and readers do not agree on. On paper they are a dotted rule,
+     which they do. */
+  .tool-leader::before,
+  .index-leader::before {
+    height: 0 !important;
+    border-bottom: 2px dotted currentColor;
+    background: none !important;
+    clip-path: none !important;
+  }
+  .index-leader {
+    color: var(--ash) !important;
+  }
+  .tool-refs,
+  .tool-ref {
+    opacity: 1 !important;
+  }
+
+  /* ── 7. Fitted type ───────────────────────────────────────────
+     Display lines are fitted to their measure by script, for the window
+     (lib/motion.ts). The window is not the page: printed from a narrow
+     one, a line carries a width that overruns its measure here, or none
+     at all because it was not on show. So the page must not depend on
+     what the window left behind.
+
+     Where a line's size follows its measure, the fit is a constant of
+     the design and is simply stated: the coverline is drawn for 66
+     (hero.css), the statement for 78, its light line landing a little
+     under 70 (work.css). */
+  .hero-sub [data-fit] {
+    --fit: 66 !important;
+  }
+  .statement-row.is-heavy {
+    --fit: 78 !important;
+  }
+  .statement-row.is-light {
+    --fit: 69 !important;
+  }
+  /* A principle's title keeps the fit it was given and the measure that
+     fit was made for (both are in ems, so they hold at any size): fitted
+     again under these styles, it lands where it already stood. A title a
+     narrow window set in two lines has no fit; it stands at the display
+     width, and its measure opens so that nothing is cut. */
+  .principle-title:not(:has([data-fit])) {
+    max-width: none !important;
+  }
+  /* Two lines are also given a pixel size, so that they span the window
+     (data-fit-size): the address and the name. Each is sized here from
+     the page. */
+  .email-row [data-fit] {
+    font-size: 11.6vw !important;
+    font-stretch: 62% !important;
+  }
+  /* A narrow window sets the address in two rows, broken at the @
+     (Contact.tsx), and a phone still holds those two rows when it prints.
+     Paper has the measure for one line, so the rows stand side by side
+     and read as the one address, whichever setting the window left. It
+     is not only tidier: a browser counts its pages before the component
+     can change its mind, and the taller setting would cost an empty
+     sheet at the end. */
+  .email-band {
+    --email-size: 11.6vw !important;
+  }
+  .email-row {
+    width: auto !important;
+  }
+  .wordmark-type {
+    font-size: calc(100cqw / var(--wm-ink)) !important;
+    font-stretch: 62% !important;
+  }
+  /* The name is printed full: one setting, in ink. */
+  .footer-wordmark {
+    --ink: 1 !important;
+  }
+
+  /* ── 8. Breaks ────────────────────────────────────────────────
+     A heading stays with what it heads; a plate, a ledger line, a
+     principle, a group of tools are never cut in two. */
+  h1,
+  h2,
+  h3,
+  .index-head,
+  .index-columns,
+  .vortex-head,
+  .tool-group-head,
+  .toolkit-head {
+    break-after: avoid;
+  }
+  /* After the cover, every section opens a sheet of its own. Contact is
+     the last, and closes the document with the colophon and the name. */
+  .about-section,
+  .toolkit-section,
+  .contact-section {
+    break-before: page;
+  }
+  h1,
+  h2,
+  h3,
+  .work-index,
+  .about-title,
+  .plate,
+  .plate-frame,
+  .plate-body,
+  .vortex-cards > li,
+  .index-list > li,
+  .principle,
+  .about-fact,
+  .about-facts,
+  .tool-group,
+  .tool-line,
+  .email,
+  .contact-links,
+  .site-footer,
+  .colophon,
+  .footer-wordmark,
+  img {
+    break-inside: avoid;
+  }
+  /* Where the four principles cannot share a sheet (a page on its side),
+     the last is not left to open one alone: they part two and two. */
+  .principle:nth-last-child(2) {
+    break-after: avoid;
+  }
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+}

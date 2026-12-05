@@ -1,0 +1,456 @@
+/* ─────────────────────────────────────────────────────────────
+   Live work
+   A spread on the page's twelve columns. The statement is set in two
+   lines of one size and opposite weights, each locked to an
+   eight-column measure and stepped like the plates under it: the
+   heavy line on columns 1 to 8, the light line on 5 to 12. The two
+   live products follow as plates, a screenshot inside crop marks
+   with its facts ruled beside it, the second mirrored. A hinge line
+   closes the spread and hands over to the index (Projects.tsx).
+   ───────────────────────────────────────────────────────────── */
+.work-intro {
+  --copy: #c9c7c2;
+  /* The clear margin between a plate and its crop marks (.frame). */
+  --trim: 10px;
+  /* Eight columns of the twelve, and the size at which the heavy line
+     fills them at the display width of 78: the statement is sized
+     from its measure, so the width axis has little left to correct.
+     The size follows the measure up to a sheet 2560px wide. Capped any
+     sooner, the fit would have to open the axis to reach the plate's
+     edge, and at a width of 100 the heavy line stops being condensed
+     display type; only past that sheet does the axis take over. */
+  --measure: calc((100vw - 2 * var(--gutter)) * 2 / 3 - var(--col-gap) / 3);
+  --statement: clamp(40px, calc(var(--measure) / 7.57), 216px);
+  --plate-title: clamp(30px, 2.9vw, 48px);
+  row-gap: clamp(56px, 7vw, 112px);
+  /* The tapes above and the index below bring their own room. */
+  padding-top: clamp(36px, 4.4vw, 72px);
+  padding-bottom: clamp(12px, 1.6vw, 24px);
+}
+
+/* ── The statement ───────────────────────────────────────────── */
+
+.work-head {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-columns: subgrid;
+  column-gap: var(--col-gap);
+}
+/* The heading shares its two rows with the block around it, so the lede
+   can stand in the second one. Should the lede ever need more than that
+   row holds, the leading opens; nothing collides. */
+.work-statement {
+  grid-column: 1 / -1;
+  grid-row: 1 / span 2;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-columns: subgrid;
+  grid-template-rows: subgrid;
+  column-gap: var(--col-gap);
+  font-size: var(--statement);
+}
+.statement-row {
+  /* Until the line has been measured (lib/motion.ts, useFit). */
+  --fit: 70;
+  /* How far the light row stands off the heavy one, over the leading. */
+  --tail: 0.08em;
+}
+.statement-row.is-heavy {
+  grid-column: 1 / span 8;
+  grid-row: 1;
+  font-weight: 800;
+}
+.statement-row.is-light {
+  grid-column: 5 / -1;
+  grid-row: 2;
+  align-self: end;
+  font-weight: 300;
+  /* The heavy comma ends its row directly over this one, and at the
+     display leading its tail comes down onto the cap line: JUST' is how
+     that reads. The light row stands off by the depth of the tail. */
+  margin-top: var(--tail);
+  /* Past the size cap the line may fall short of its measure; it keeps
+     the right margin. */
+  text-align: right;
+}
+/* Each row is two masks side by side. Top-aligned, so the row is exactly
+   one line tall, with room below the baseline for the heavy comma. */
+.statement-row .line {
+  display: inline-block;
+  vertical-align: top;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+/* The small print stands in the four columns the step leaves free, its
+   last line on the light line's baseline: 0.105 of the statement's size
+   lies under that baseline, 0.44em under the lede's own. */
+.work-lede {
+  grid-column: 1 / span 4;
+  grid-row: 2;
+  align-self: end;
+  /* The two squares hang; the copy keeps one edge beside them. */
+  display: flex;
+  align-items: baseline;
+  max-width: 440px;
+  margin-bottom: calc(var(--statement) * 0.105 - 0.44em);
+  padding-top: 14px;
+  font-size: var(--text-body);
+  color: var(--copy);
+  /* Three even lines; no last word left on its own. */
+  text-wrap: balance;
+}
+.work-lede .marks {
+  color: var(--bone);
+}
+
+/* ── The plates ──────────────────────────────────────────────── */
+
+.plate {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-columns: subgrid;
+  column-gap: var(--col-gap);
+}
+.plate-frame,
+.plate-head,
+.plate-body {
+  grid-column: 1 / -1;
+}
+/* The image, not its crop marks, keeps the column edges: the marks hang
+   outside, in the trim. */
+.plate-frame {
+  margin: calc(var(--trim) * -1);
+}
+.plate .frame {
+  padding: var(--trim);
+}
+/* Three layers in one box: the screenshot in grey, the same picture in
+   colour, and (until it has developed) the halftone proof. */
+.plate-image {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--void);
+}
+.plate-image img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.plate-grey {
+  filter: grayscale(1) contrast(1.08) brightness(0.9);
+}
+/* Colour comes up from the base of the plate, as ink floods a button,
+   and drains back to the ground line when the plate is let go. It is
+   held back until the proof has developed (.is-developed): grey first. */
+.plate-colour {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 0.4s var(--ease);
+}
+@media (hover: hover) {
+  .plate.is-developed:hover .plate-colour {
+    clip-path: inset(0 0 0 0);
+    transition-duration: 0.6s;
+  }
+}
+/* Keyboard focus anywhere on the plate holds the colour too. A mouse
+   click leaves focus behind it without meaning to, so :focus-within is
+   only the fallback. */
+.plate.is-developed:has(:focus-visible) .plate-colour {
+  clip-path: inset(0 0 0 0);
+  transition-duration: 0.6s;
+}
+@supports not selector(:has(*)) {
+  .plate.is-developed:focus-within .plate-colour {
+    clip-path: inset(0 0 0 0);
+    transition-duration: 0.6s;
+  }
+}
+/* No hover on a phone: there the plate takes colour while it holds the
+   middle of the screen (Projects.tsx sets .is-centred). */
+@media (hover: none) {
+  .plate.is-developed .frame.is-centred .plate-colour {
+    clip-path: inset(0 0 0 0);
+    transition-duration: 0.6s;
+  }
+}
+/* The proof: black until the halftone is drawn on it (lib/halftone.ts
+   sizes it in whole device pixels and takes its ink from `color`). */
+.plate-proof {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--void);
+  color: var(--bone);
+}
+
+/* Numeral and title stand on one ground line, the numeral a weight
+   lighter and in grey. */
+.plate-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 28px;
+}
+.plate-num,
+.plate-title {
+  font-size: var(--plate-title);
+}
+.plate-num {
+  font-weight: 300;
+  color: var(--ash);
+}
+.plate-title {
+  font-weight: 560;
+}
+.plate-title button {
+  display: block;
+  text-align: left;
+  text-transform: inherit;
+  letter-spacing: inherit;
+}
+/* In hand, a rule is drawn under the title from the left. The plate
+   draws it too: frame and title open the same sheet. */
+.plate-title .line > span {
+  background: linear-gradient(currentColor, currentColor) no-repeat left bottom /
+    0% 0.055em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.js .plate-title[data-reveal] .line > span {
+    transition:
+      transform 1s var(--ease) calc(var(--i, 0) * 60ms),
+      background-size 0.4s var(--ease);
+  }
+}
+.plate-title button:focus-visible .line > span {
+  background-size: 100% 0.055em;
+}
+@media (hover: hover) {
+  .plate-title button:hover .line > span,
+  .plate-frame:hover ~ .plate-head .plate-title .line > span {
+    background-size: 100% 0.055em;
+  }
+}
+
+.plate-body {
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+.plate-summary {
+  max-width: 44ch;
+  margin: 14px 0 22px;
+  color: var(--copy);
+}
+.plate-spec {
+  margin: 0;
+}
+.plate-row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  column-gap: 16px;
+  align-items: baseline;
+  padding: 9px 0 10px;
+}
+/* Every value is a line of body size, even where what it holds is a
+   label (the status, the address), and every label is aligned to that
+   line's baseline. So the rows are all one depth, and their small
+   capitals all stand the same distance under their rules. */
+.plate-row dt,
+.plate-row dd {
+  margin: 0;
+  line-height: 22px;
+}
+.plate-row dt {
+  color: var(--ash);
+}
+.plate-row dd .label {
+  line-height: inherit;
+}
+.plate-row .mark {
+  margin-right: 9px;
+}
+/* The bracket's own padding, taken back so the [ sits on the column. */
+.plate-row .bracket {
+  margin: -4px -2px;
+}
+
+/* ── The hinge ───────────────────────────────────────────────── */
+
+/* A rule, the count, and the way on: the spread closes on the line the
+   index opens from. */
+.work-hinge {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+}
+.work-hinge .bracket {
+  margin-right: -2px;
+}
+
+/* ── The spread ──────────────────────────────────────────────────
+   From 1101px a plate lies on eight columns and its spec column takes
+   the other four, foot to foot: the closing rule of the column is level
+   with the plate's lower edge. The second plate is mirrored. */
+@media (min-width: 1101px) {
+  .plate {
+    grid-template-rows: 1fr auto;
+  }
+  .plate-frame {
+    grid-column: 1 / span 8;
+    grid-row: 1 / span 2;
+    align-self: end;
+  }
+  .plate-head {
+    grid-column: 9 / -1;
+    grid-row: 1;
+    align-self: end;
+    margin-top: 0;
+  }
+  .plate-body {
+    grid-column: 9 / -1;
+    grid-row: 2;
+  }
+  .plate.is-mirrored .plate-frame {
+    grid-column: 5 / -1;
+  }
+  .plate.is-mirrored .plate-head,
+  .plate.is-mirrored .plate-body {
+    grid-column: 1 / span 4;
+  }
+}
+/* Where the column is tall enough to carry it, the numeral leaves the
+   title and hangs at the head of the column, its figures topping out on
+   the plate's upper edge. Still light and grey: the screenshot leads. */
+@media (min-width: 1240px) {
+  .plate-head {
+    align-self: stretch;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .plate-num {
+    margin-top: -0.035em;
+    font-size: clamp(64px, 7vw, 132px);
+    line-height: 0.8;
+  }
+}
+
+/* ── Narrower sheets ─────────────────────────────────────────── */
+
+/* Tablet: the plate takes the full measure. Under it the title, then the
+   summary on the left and the facts on the right. The lede leaves the
+   statement for a row of its own. */
+@media (max-width: 1100px) {
+  .work-lede {
+    grid-column: 1 / span 7;
+    grid-row: 3;
+    align-self: start;
+    max-width: 46ch;
+    margin: 0;
+    padding-top: 28px;
+  }
+  .plate-body {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-columns: subgrid;
+    column-gap: var(--col-gap);
+    align-items: start;
+  }
+  .plate-summary {
+    grid-column: 1 / span 5;
+    margin-bottom: 0;
+  }
+  .plate-spec,
+  .plate-body hr.rule {
+    grid-column: 7 / -1;
+  }
+  .plate-spec {
+    margin-top: 14px;
+  }
+}
+
+/* Phone: one column. The statement breaks into four lines and keeps its
+   step, heavy against the left margin and light against the right. */
+@media (max-width: 760px) {
+  .work-intro {
+    --statement: 13.4vw;
+    --plate-title: 34px;
+    row-gap: 64px;
+    padding-top: 36px;
+  }
+  .work-statement {
+    display: block;
+  }
+  .statement-row .line {
+    display: block;
+  }
+  /* The rows are not boxes here, so the first light line takes the room
+     that keeps the comma's tail off NOT. */
+  .statement-row.is-light .line:first-child {
+    margin-top: var(--tail);
+  }
+  /* Set to the widths the desktop fit lands on, not fitted: four short
+     lines have no common measure. */
+  .work-statement .statement-row.is-heavy {
+    font-stretch: 78%;
+  }
+  .work-statement .statement-row.is-light {
+    font-stretch: 70%;
+  }
+  .work-lede {
+    grid-column: 1 / -1;
+    max-width: 40ch;
+    padding-top: 24px;
+  }
+  .plate-head {
+    margin-top: 22px;
+  }
+  .plate-body {
+    display: block;
+  }
+  .plate-summary {
+    margin-bottom: 20px;
+  }
+  .plate-spec {
+    margin-top: 0;
+  }
+}
+
+/* Under a finger, on a phone or any other touch screen, the rows of the
+   spec are 45px deep, the address link fills its row, and the title and
+   the hinge link are a finger tall too. */
+@media (max-width: 760px), (pointer: coarse) {
+  .plate-row {
+    padding-block: 11px;
+  }
+  .plate-row.is-link {
+    padding-block: 0;
+  }
+  .plate-row .bracket {
+    min-height: 45px;
+    margin-block: 0;
+  }
+  .work-hinge .bracket {
+    min-height: 44px;
+  }
+  .plate-title button {
+    padding-block: 9px;
+    margin-block: -9px;
+  }
+  .work-hinge {
+    padding-top: 4px;
+  }
+}

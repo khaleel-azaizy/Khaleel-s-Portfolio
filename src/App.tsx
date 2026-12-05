@@ -8,11 +8,16 @@ import { Skills } from './components/Skills'
 import { Contact } from './components/Contact'
 import { Footer } from './components/Footer'
 import { ContactForm } from './components/ContactForm'
+import { ProjectDialog } from './components/ProjectDialog'
+import { TapeCut } from './components/TapeCut'
+import { Proof } from './components/Proof'
+import { useReveal } from './lib/motion'
 
 export default function App() {
   const [contactOpen, setContactOpen] = useState(false)
   const openContact = useCallback(() => setContactOpen(true), [])
   const closeContact = useCallback(() => setContactOpen(false), [])
+  useReveal()
 
   return (
     <>
@@ -23,13 +28,16 @@ export default function App() {
       <main id="main">
         <Hero onContactClick={openContact} />
         <Tapes />
-        <Projects onContactClick={openContact} />
+        <Projects />
         <About />
         <Skills />
         <Contact onContactClick={openContact} />
       </main>
       <Footer />
+      <ProjectDialog onContactClick={openContact} />
       <ContactForm open={contactOpen} onClose={closeContact} />
+      <TapeCut />
+      <Proof />
     </>
   )
 }
