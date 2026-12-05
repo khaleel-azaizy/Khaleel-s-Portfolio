@@ -28,7 +28,7 @@ const PLATE_SIZES = '(min-width: 761px) 66vw, 100vw'
 
 const featured = projects.filter((project) => project.tier === 'feature')
 const liveCount = projects.filter((project) => project.live).length
-const filters = ['All', 'Web apps', 'AI & data', 'Systems'] as const
+const filters = ['All', 'Apps', 'AI & data', 'Systems'] as const
 type Filter = (typeof filters)[number]
 const views = ['Spiral', 'List'] as const
 type View = (typeof views)[number]
@@ -56,9 +56,10 @@ const stageHoldsCard = () => {
 /** Stagger step for the arrival grammar in styles/reveal.css. */
 const step = (i: number) => ({ '--i': i }) as CSSProperties
 
-/** The same three words the cards and the dialog use. */
+/** The same words the cards and the dialog use. */
 const standing = (project: Project) =>
-  project.live ? 'Live' : project.links.length ? 'Code' : 'Private'
+  project.status ??
+  (project.live ? 'Live' : project.links.length ? 'Code' : 'Private')
 
 // The screenshots hang in `grayscale(1) contrast(1.08) brightness(0.9)`
 // (styles/work.css). The halftone is given the same curve, so its last
@@ -484,7 +485,7 @@ export function Projects() {
                   onClick={(event) =>
                     openProject(project.num, event.currentTarget)
                   }
-                  aria-label={`${project.title}, ${project.type}, ${project.year}${project.live ? ', live' : ''}. Read more`}
+                  aria-label={`${project.title}, ${project.type}, ${project.year}${project.live ? ', live' : project.status ? `, ${project.status.toLowerCase()}` : ''}. Read more`}
                 >
                   <span className="index-cells print">
                     <span className="index-num tabular-nums">{project.num}</span>

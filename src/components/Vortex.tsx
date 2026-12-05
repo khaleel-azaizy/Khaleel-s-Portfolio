@@ -1080,12 +1080,14 @@ export function Vortex({ projects, shown, head, onOpen }: Props) {
                   className="vortex-card"
                   disabled={!on}
                   onClick={(event) => onOpen(project, event.currentTarget)}
-                  aria-label={`${project.title}, ${project.type}, ${project.year}${project.live ? ', live' : ''}. Read more`}
+                  aria-label={`${project.title}, ${project.type}, ${project.year}${project.live ? ', live' : project.status ? `, ${project.status.toLowerCase()}` : ''}. Read more`}
                 >
                   <span className="vortex-card-top label">
                     <span className="tabular-nums">{project.num}</span>
                     <span>
-                      {project.live ? (
+                      {project.status ? (
+                        project.status
+                      ) : project.live ? (
                         <>
                           <span className="mark" aria-hidden="true" /> Live
                         </>

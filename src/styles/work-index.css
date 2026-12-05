@@ -86,7 +86,10 @@
 }
 
 /* Header and rows share one set of columns.
-     No. 1 / Project 2-5 / Type 6-7 / Built with 8-10 / Year 11 / Status 12 */
+     No. 1 / Project 2-5 / Type 6-7 / Built with 8-10 / Year 11 / Status 12
+   A status longer than its column (Punch's "Early access") runs back into
+   the year's, so the year stands at the start of its column and the
+   status ends on the margin: the two never meet. */
 .index-columns,
 .index-cells {
   display: grid;
@@ -107,11 +110,13 @@
   grid-column: 8 / span 3;
 }
 .index-year {
+  grid-row: 1;
   grid-column: 11;
-  justify-self: end;
+  justify-self: start;
 }
 .index-status {
-  grid-column: 12;
+  grid-row: 1;
+  grid-column: 11 / span 2;
   justify-self: end;
 }
 
@@ -283,6 +288,7 @@
   }
   .index-year {
     grid-column: 10;
+    justify-self: end;
   }
   .index-status {
     grid-column: 11 / span 2;

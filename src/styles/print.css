@@ -242,7 +242,7 @@
   }
 
   /* ── 5. The index ─────────────────────────────────────────────
-     On screen the nine cards are placed on a helix, frame by frame, with
+     On screen the cards are placed on a helix, frame by frame, with
      inline transforms and opacities (Vortex.tsx). Here they are released
      from it and set as a ledger: number, title and standing on one line,
      the description beside its facts under it. The stage, its pin and its

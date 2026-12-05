@@ -3,14 +3,14 @@
    dialog lists under its figure. Like info.ts these are plain facts: a line
    says no more than the project's description and tags already do. */
 
-export type WorkCategory = 'Web apps' | 'AI & data' | 'Systems'
+export type WorkCategory = 'Apps' | 'AI & data' | 'Systems'
 
 export const projectDetails: Record<
   string,
   { category: WorkCategory; features: string[] }
 > = {
   '01': {
-    category: 'Web apps',
+    category: 'Apps',
     features: [
       'Customer storefront and a separate administration dashboard.',
       'Multilingual browsing and a real-time booking flow.',
@@ -18,7 +18,7 @@ export const projectDetails: Record<
     ],
   },
   '02': {
-    category: 'Web apps',
+    category: 'Apps',
     features: [
       'A multilingual storefront with cart and checkout.',
       'Order tracking with estimated delivery dates.',
@@ -26,22 +26,30 @@ export const projectDetails: Record<
     ],
   },
   '03': {
-    category: 'Web apps',
+    category: 'Apps',
+    features: [
+      'A worker app for clocking in by phone, with a location check.',
+      'Workforce, a live board for managers of who is on shift now.',
+      'Overtime, rest days and holidays worked out, in Hebrew, Arabic and English.',
+    ],
+  },
+  '04': {
+    category: 'Apps',
     features: [
       'Yearly and monthly calendar views for daily habits.',
       'Streak analytics that make progress easy to follow.',
       'Offline-first sync and installation on mobile or desktop.',
     ],
   },
-  '04': {
-    category: 'Web apps',
+  '05': {
+    category: 'Apps',
     features: [
       'Interactive maps and geotagged photo galleries.',
       'An Angular frontend for sharing travel experiences.',
       'An Express API backed by a SQL database.',
     ],
   },
-  '05': {
+  '06': {
     category: 'AI & data',
     features: [
       'A PyTorch neural network for income-bracket prediction.',
@@ -49,7 +57,7 @@ export const projectDetails: Record<
       'A training notebook documenting a model reaching 85% accuracy.',
     ],
   },
-  '06': {
+  '07': {
     category: 'AI & data',
     features: [
       'Simulated patient vitals streamed in real time.',
@@ -57,7 +65,7 @@ export const projectDetails: Record<
       'Anomaly detection and threshold-based alerts.',
     ],
   },
-  '07': {
+  '08': {
     category: 'Systems',
     features: [
       'A Java client–server application for transferring files.',
@@ -65,7 +73,7 @@ export const projectDetails: Record<
       'Comparisons of throughput and delivery reliability.',
     ],
   },
-  '08': {
+  '09': {
     category: 'AI & data',
     features: [
       'Supervised and unsupervised learning experiments.',
@@ -73,7 +81,7 @@ export const projectDetails: Record<
       'A working notebook developed across machine learning coursework.',
     ],
   },
-  '09': {
+  '10': {
     category: 'AI & data',
     features: [
       'Text classification and sentiment analysis.',

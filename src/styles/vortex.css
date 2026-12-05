@@ -294,8 +294,8 @@
   }
 }
 /* Hung in the margin by the zero's side bearing, so the figure's stroke
-   and the label under it start on the same line. (Nine projects: every
-   count leads with a zero.) */
+   and the label under it start on the same line. (Every count but the
+   tenth leads with a zero.) */
 .vortex-num {
   margin-left: -0.033em;
   font-size: var(--num);

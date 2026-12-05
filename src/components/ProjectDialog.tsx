@@ -20,17 +20,19 @@ import { Modal } from './Modal'
    Stagger lives in styles/dialogs.css (--i per row), so this file is only
    structure. */
 
-/** The same three words the cards and the index use. */
+/** The same words the cards and the index use. */
 const stateOf = (project: Project) =>
-  project.live ? 'Live' : project.links.length ? 'Code' : 'Private'
+  project.status ??
+  (project.live ? 'Live' : project.links.length ? 'Code' : 'Private')
 
 /** The status row spells the state out. */
 const statusOf = (project: Project) =>
-  project.live
+  project.status ??
+  (project.live
     ? 'Live'
     : project.links.length
       ? 'Code public'
-      : 'Code private'
+      : 'Code private')
 
 export function ProjectDialog({
   onContactClick,

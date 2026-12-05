@@ -22,6 +22,10 @@ export type Project = {
   /** Deployed and serving real traffic. Shown with a square mark and the
    *  word Live. */
   live?: boolean
+  /** The word a project that is neither live nor plain code goes by, in
+   *  its own site's wording (Punch: "Early access"). Shown where Live,
+   *  Code or Private would be. */
+  status?: string
   links: { label: string; url: string }[]
 }
 
@@ -52,6 +56,18 @@ export const projects: Project[] = [
   },
   {
     num: '03',
+    title: 'Punch',
+    type: 'Time Clock Platform',
+    year: '2026',
+    description:
+      'A time clock for businesses in Israel, built as two Flutter apps: Punch, where workers clock in from their phones with a location check and see what each shift is worth, and Workforce, the manager’s live board of who is on shift. Overtime, rest days and holidays are worked out for the end of the month, in Hebrew, Arabic and English. In early access, built with Monther Ibrahem.',
+    tags: ['Flutter', 'Dart', 'Supabase', 'Firebase', 'React'],
+    tier: 'selected',
+    status: 'Early access',
+    links: [{ label: 'Visit Site', url: 'https://punch-website-self.vercel.app/' }],
+  },
+  {
+    num: '04',
     title: 'Daily Habits Tracker',
     type: 'Full-Stack PWA',
     year: '2024',
@@ -62,7 +78,7 @@ export const projects: Project[] = [
     links: [{ label: 'Source', url: 'https://github.com/khaleel-azaizy/Daily-Habit-Tracker' }],
   },
   {
-    num: '04',
+    num: '05',
     title: 'Travel Diary',
     type: 'Social Platform',
     year: '2024',
@@ -76,7 +92,7 @@ export const projects: Project[] = [
     ],
   },
   {
-    num: '05',
+    num: '06',
     title: 'Income Classifier',
     type: 'Neural Network',
     year: '2024',
@@ -87,7 +103,7 @@ export const projects: Project[] = [
     links: [{ label: 'Notebook', url: 'https://colab.research.google.com/drive/1iGGvt2jLmkD2pvvzmB9UGclbOle-PbnY' }],
   },
   {
-    num: '06',
+    num: '07',
     title: 'Vitals Simulator',
     type: 'Healthcare IoT',
     year: '2024',
@@ -98,7 +114,7 @@ export const projects: Project[] = [
     links: [{ label: 'Notebook', url: 'https://colab.research.google.com/drive/1ysOhiV-WObB7A5XS57omxPijnWvrYH1n' }],
   },
   {
-    num: '07',
+    num: '08',
     title: 'TCP/UDP File Transfer',
     type: 'Network Programming',
     year: '2023',
@@ -109,7 +125,7 @@ export const projects: Project[] = [
     links: [],
   },
   {
-    num: '08',
+    num: '09',
     title: 'ML Lab',
     type: 'Academic Research',
     year: '2024',
@@ -120,7 +136,7 @@ export const projects: Project[] = [
     links: [],
   },
   {
-    num: '09',
+    num: '10',
     title: 'NLP Final Project',
     type: 'Language Models',
     year: '2025',

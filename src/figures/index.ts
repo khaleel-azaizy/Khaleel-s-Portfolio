@@ -7,14 +7,14 @@ import { transfer } from './transfer'
 import { travel } from './travel'
 import { vitals } from './vitals'
 
-/** The running figures, by project number. Projects 01 and 02 have real
+/** The running figures, by project number. Projects 01 to 03 have real
  *  screenshots and need none. */
 export const figures: Record<string, FigureSpec> = {
-  '03': habits,
-  '04': travel,
-  '05': classifier,
-  '06': vitals,
-  '07': transfer,
-  '08': kmeans,
-  '09': attention,
+  '04': habits,
+  '05': travel,
+  '06': classifier,
+  '07': vitals,
+  '08': transfer,
+  '09': kmeans,
+  '10': attention,
 }

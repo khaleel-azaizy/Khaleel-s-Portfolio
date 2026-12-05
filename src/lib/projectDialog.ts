@@ -118,7 +118,7 @@ function fly(direction: 'open' | 'close', update: (current: boolean) => void) {
 
 /* ── Public API ─────────────────────────────────────────────────────── */
 
-/** Open the dialog for project `num` ("01" to "09"). Pass the element that
+/** Open the dialog for project `num` ("01" to "10"). Pass the element that
  *  was activated as `from`, so the dialog can grow out of it. */
 export function openProject(num: string, from?: Element | null) {
   if (num === opening || num === snapshot.num) return
